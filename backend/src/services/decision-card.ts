@@ -56,6 +56,10 @@ import {
   sourceLabelOf,
 } from "../../../shared/license-lineage.js";
 import {
+  LICENSE_EVIDENCE_CLOSED_LINE,
+  LICENSE_EVIDENCE_NEEDED,
+} from "../../../shared/license-permission.js";
+import {
   NAME_UPSTREAM_RESULTS,
   type NameUpstreamResult,
   declaredSourceTitles,
@@ -83,6 +87,7 @@ import {
   type ReasonCode,
   effectiveVersionOf,
 } from "../../../shared/publication-review.js";
+import { publicationLicenseIdOf } from "../../../shared/standard-edits/license.js";
 import { isPlaceholderAuthor } from "../../../shared/submission-minimums.js";
 
 /** The review detail the card is built beside: every field but the card itself. */
@@ -538,12 +543,14 @@ export const LICENSE_CUE_RULES: readonly CueRule[] = [
     applies: (f) => fileIs(f, "unreadable") && f.matcher !== "unavailable",
     reason: "The LICENSE file could not be read in full, so it was not identified.",
   },
+  // A recognized License field with no LICENSE file is green (owner, 2026-11-28): the field is the
+  // declaration, and NEMAR adds LICENSE at publication ({@link ABSENT_FILE_GREEN_REASON}). Only a
+  // field that was not read stays amber here.
   {
-    code: "license_file_absent_recognized",
+    code: "license_file_absent_field_unread",
     cue: "amber",
-    applies: (f) =>
-      fileIs(f, "absent") && f.fieldPresent !== false && (f.field === null || recognized(f.field)),
-    reason: "There is no LICENSE file beside the License field.",
+    applies: (f) => fileIs(f, "absent") && f.fieldPresent !== false && f.field === null,
+    reason: "There is no LICENSE file, and the License field was not read.",
   },
   {
     code: "license_file_absent_unrecognized",
@@ -598,6 +605,19 @@ export const LICENSE_CUE_RULES: readonly CueRule[] = [
 export const GREEN_REASON =
   "The License field, the LICENSE file and the upstream data's license agree.";
 
+/**
+ * The sentence of a green cue when there is no LICENSE file beside a recognized License field
+ * (ADR 0142, owner amendment of 2026-11-28): the field is the declaration and the file is optional.
+ * NEMAR adds LICENSE at publication when it holds the license's official text
+ * ({@link publicationLicenseIdOf}), and says so only then.
+ */
+export const ABSENT_FILE_GREEN_REASON =
+  "The License field declares the license and the upstream data's license agrees; there is no LICENSE file, and NEMAR adds one with the license's official text at publication.";
+
+/** The same, for a recognized license whose official text NEMAR does not hold, so adds no file. */
+export const ABSENT_FILE_NO_TEXT_GREEN_REASON =
+  "The License field declares the license and the upstream data's license agrees; there is no LICENSE file, which is optional.";
+
 /** The sentence of a green cue that a recorded license permission made green. */
 export const PERMITTED_GREEN_REASON =
   "The License field and the LICENSE file agree, and a recorded license permission covers the upstream data's license.";
@@ -612,11 +632,14 @@ export function licenseCueOf(f: CueFacts): { cue: LicenseCue; reason: string; re
   const permitted = f.lineages.some(
     (l) => l.covered && (ACTION_REQUIRED_OUTCOMES as readonly string[]).includes(l.outcome),
   );
-  return {
-    cue,
-    reason: reasons[0] ?? (permitted ? PERMITTED_GREEN_REASON : GREEN_REASON),
-    reasons,
-  };
+  const green = permitted
+    ? PERMITTED_GREEN_REASON
+    : fileIs(f, "absent")
+      ? publicationLicenseIdOf(f.field) !== null
+        ? ABSENT_FILE_GREEN_REASON
+        : ABSENT_FILE_NO_TEXT_GREEN_REASON
+      : GREEN_REASON;
+  return { cue, reason: reasons[0] ?? green, reasons };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -634,7 +657,7 @@ export const ACTION_SENTENCE: Record<DecisionAction, string> = {
   review_again:
     "Review the request again: the upstream data's license resolves now, and the review read it unresolved.",
   record_license_permission:
-    "Record the license permission when the evidence from the original authors arrives at support; until then the request waits.",
+    "Record the license permission when the evidence from the original authors arrives at support; a request still open then continues, and a closed one is requested again by the depositor.",
   ask_depositor: "Ask the depositor to fix what the reasons name: only the depositor can cure it.",
   administrator_reads:
     "Read the review and the dataset and decide: no rule settles what the reasons leave open, and the depositor cannot cure it alone.",
@@ -768,6 +791,9 @@ export function nextActionOf(
     unresolved: boolean;
   } & GateFacts,
 ): DecisionAction {
+  // Closed for license evidence (ADR 0139, decision 7, amendment of 2026-11-28): nothing but the
+  // evidence moves it, so the administrator's next act is to record it when it arrives.
+  if (d.closed_outcome === LICENSE_EVIDENCE_NEEDED) return "record_license_permission";
   const codes = new Set(d.reasons.map((r) => r.code));
   const any = (list: readonly ReasonCode[]) => list.some((c) => codes.has(c));
   if (
@@ -1140,6 +1166,9 @@ export function buildDecisionCard(input: DecisionCardInput): DecisionCard {
     },
     upstream_name: upstreamNameOf(input),
     auto_deny: autoDenyOf(input.autoDenyState, input.autoDenyCodes ?? null),
+    ...(detail.closed_outcome === LICENSE_EVIDENCE_NEEDED
+      ? { closed: { outcome: LICENSE_EVIDENCE_NEEDED, line: LICENSE_EVIDENCE_CLOSED_LINE } }
+      : {}),
     next_action: next,
   };
 }
