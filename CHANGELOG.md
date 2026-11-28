@@ -17,6 +17,12 @@ earlier releases are described only by their generated notes.
 
 ### Changed
 
+- **`nemar admin dataset publish next` prints a short card: what is missing or wrong, and what holds the approval (owner request, 2026-11-28).**
+  Each request is now a few lines: who asked and for which version, the review's outcome with the suggested next action, one line per blocker or concern finding (a cross when its question failed, `?` when it could not be confirmed) with the review model's note under it as plain text (cut to 160 characters), and a "Holds approval" line for what is not a question (identifier screen acknowledgment, BIDS validation, license lineage, name against upstream).
+  The words come from one table of closed fields, never from free model text; without a terminal or with `NO_COLOR` the cross prints as `x`.
+  `d` prints everything the card used to say (every reason's statement, cure and command, the decision card, the notes in full).
+  On a terminal, `n` starts the denial reason as the "Missing or wrong" list with each note, as one line of sentences to edit before Enter sends it (only what a depositor can act on: no pointer to `d`, no text-steering finding, no finding on a question that passed); a piped answer is sent as piped.
+  `--json` of `publish show` and every other command are unchanged.
 - **License evidence comes before the publication request (owner, 2026-11-28; ADR 0139 amendment).**
   `nemar dataset publish request` now computes the dataset's license lineage first. When the upstream license needs evidence (`needs_permission`, `share_alike_mismatch`, `redistribution_prohibited`, `source_is_publication`) and no recorded license permission covers it, the request is refused and nothing is recorded: no request, no review, no mail. The command prints what evidence to send, from whom and where (support@nemar.org, quoting the dataset id), and to request publication again once an administrator has recorded it; it exits 2. An `unresolved` lineage, one that cannot be computed within 20 seconds, and any failure let the request through as before.
 - **`nemar admin dataset publish license-permission` records evidence with no request open.**
