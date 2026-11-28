@@ -15,6 +15,17 @@ earlier releases are described only by their generated notes.
 
 ## Unreleased
 
+### Changed
+
+- **License evidence comes before the publication request (owner, 2026-11-28; ADR 0139 amendment).**
+  `nemar dataset publish request` now computes the dataset's license lineage first. When the upstream license needs evidence (`needs_permission`, `share_alike_mismatch`, `redistribution_prohibited`, `source_is_publication`) and no recorded license permission covers it, the request is refused and nothing is recorded: no request, no review, no mail. The command prints what evidence to send, from whom and where (support@nemar.org, quoting the dataset id), and to request publication again once an administrator has recorded it; it exits 2. An `unresolved` lineage, one that cannot be computed within 20 seconds, and any failure let the request through as before.
+- **`nemar admin dataset publish license-permission` records evidence with no request open.**
+  It then records against the dataset, with the lineage computed on demand, and the permission covers the dataset's next request; the owner is mailed to request again. Against an open request it works as before.
+- **An open request whose lineage needs evidence is closed by its review as `license_evidence_needed`.**
+  Decided from the lineage the Worker served the review, never from the model's report; not a quality denial (it never counts toward the automatic denial's daily cap or a dataset's two automatic denials); the depositor is mailed the same message once; an administrator restores it like a denial; a recorded permission prevents it. `publish show`, the decision card and `publish status` say "closed: license evidence needed". Migration 0165 adds `publication_requests.closed_outcome` and widens the permissions' unique index to the dataset and the sources.
+- The license evidence sentences and the notice mail are reworded for the send-first flow.
+- Both the refusal and the close are behind the owner's switch `LICENSE_EVIDENCE_GATE` (exactly `on`), set to `on` in production; unset, nothing changes. A source whose registry could not be read (`unresolved`) never counts against a recorded permission, an open request not yet reviewed can take evidence against the dataset, and a closed request is not treated as a denial (no resubmission note, no previous-denial link).
+
 ### Fixed
 
 - **The license lineage reads repository licenses, GitHub repositories and papers that hold the data (support ticket #280; ADR 0139 and 0142, amendments of 2026-11-28; resolver `license-lineage/7`).**
