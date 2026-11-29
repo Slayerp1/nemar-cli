@@ -13,6 +13,7 @@ import { describe, expect, test } from "bun:test";
 import { Ajv2020 } from "ajv/dist/2020";
 import * as contractIndex from "../shared/contract/index";
 import {
+  PLUGIN_CATEGORICAL_KINDS,
   PLUGIN_CHECKPOINTS,
   PLUGIN_ENTRY_RE,
   PLUGIN_KEY_RE,
@@ -124,9 +125,9 @@ type Loose = Record<string, unknown>;
 const spectrum = (m: PluginManifest) => m.outputs.views.spectrum as unknown as Loose;
 const valuesRole = (m: PluginManifest) => (spectrum(m).roles as Loose).values as Loose;
 
-/** A class total summed from the valid manifest's spectrum view. */
+/** A class total summed from {@link withTotals}' ICLabel classes view. */
 const total = () => ({
-  from_view: "spectrum",
+  from_view: "classes",
   unit: "components",
   description: "Components counted by class.",
   axis: "signal" as const,
@@ -134,9 +135,15 @@ const total = () => ({
   direction: "none" as const,
   interpretation: "descriptive" as const,
 });
-/** The valid manifest with one class total. */
+/** The valid manifest with an ICLabel classes view and one class total summed from it. */
 const withTotals = (): PluginManifest => {
   const m = valid();
+  m.outputs.views.classes = {
+    kind: "nemar.ic-classes",
+    kind_version: 1,
+    caption: "Components by ICLabel class.",
+    roles: { histogram: { format: "json", max_bytes: 65_536, dims: [] } },
+  };
   m.outputs.categorical = { "nemar-spectrum:classes": total() };
   return m;
 };
@@ -172,6 +179,7 @@ describe("the words and numbers", () => {
       "metric_not_prefixed",
       "interpretation_unearned",
       "categorical_view_undeclared",
+      "categorical_view_not_categorical",
       "categorical_name_taken",
     ]);
   });
@@ -1069,6 +1077,46 @@ describe("pluginManifestProblem: version 2's rules", () => {
     expect(pluginManifestProblem(taken)).toBe("categorical_name_taken");
   });
 
+  test("a class total is summed from a view of a categorical kind, nemar.ic-classes alone today", () => {
+    const fromSpectrum = withTotals();
+    const t = fromSpectrum.outputs.categorical?.["nemar-spectrum:classes"];
+    if (t) t.from_view = "spectrum";
+    expect(pluginManifestProblem(fromSpectrum)).toBe("categorical_view_not_categorical");
+    // the base kind of nemar.ic-classes is not categorical: its content has no classes
+    const fromBase = withTotals();
+    const classes = fromBase.outputs.views.classes;
+    if (classes) classes.kind = "nemar.histogram";
+    expect(pluginManifestProblem(fromBase)).toBe("categorical_view_not_categorical");
+    // another version of the kind is not the version whose content is known
+    const otherVersion = withTotals();
+    const v = otherVersion.outputs.views.classes;
+    if (v) v.kind_version = 2;
+    expect(pluginManifestProblem(otherVersion)).toBe("categorical_view_not_categorical");
+  });
+
+  test("each categorical kind is in the registry, and its one role's content is the classes content", async () => {
+    const registry = (await import("../shared/contract/neuroschema/views/registry.json")).default;
+    expect(PLUGIN_CATEGORICAL_KINDS.length).toBeGreaterThan(0);
+    for (const { kind, kind_version } of PLUGIN_CATEGORICAL_KINDS) {
+      const entry = registry.kinds.find((k) => k.kind === kind && k.kind_version === kind_version);
+      expect(entry, kind).toBeDefined();
+      const roles = Object.values((entry?.roles ?? {}) as Record<string, { content?: string }>);
+      expect(roles.length, kind).toBe(1);
+      expect(roles[0]?.content, kind).toBe(
+        `schema/views/content.${kind}.v${kind_version}.schema.json`,
+      );
+    }
+    // Guards the guard: no other registered kind has a classes content (the list would be incomplete).
+    const withClasses = registry.kinds
+      .filter((k) =>
+        Object.values(k.roles as Record<string, { content?: string }>).some((r) =>
+          /content\.nemar\.ic-classes\./.test(r.content ?? ""),
+        ),
+      )
+      .map((k) => ({ kind: k.kind, kind_version: k.kind_version }));
+    expect(withClasses).toEqual([...PLUGIN_CATEGORICAL_KINDS]);
+  });
+
   test("the new words come after the old, in their declared order", () => {
     // unprefixed and unearned: metric_not_prefixed first
     const both = valid();
@@ -1090,6 +1138,12 @@ describe("pluginManifestProblem: version 2's rules", () => {
       "nemar-spectrum:alphaPeak": { ...total(), from_view: "icclasses" },
     };
     expect(pluginManifestProblem(twice)).toBe("categorical_view_undeclared");
+    // from a view that is not categorical and taking a metric's name: the view word first
+    const notCategorical = withTotals();
+    notCategorical.outputs.categorical = {
+      "nemar-spectrum:alphaPeak": { ...total(), from_view: "spectrum" },
+    };
+    expect(pluginManifestProblem(notCategorical)).toBe("categorical_view_not_categorical");
   });
 });
 

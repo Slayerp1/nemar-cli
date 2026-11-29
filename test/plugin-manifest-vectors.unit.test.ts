@@ -467,6 +467,20 @@ const CASES: Array<[string, unknown]> = [
     }),
   ],
   [
+    "categorical_view_not_categorical",
+    edit(quality, (m) => {
+      const view = m.outputs.views.icclasses;
+      if (view) view.kind = "nemar.histogram";
+    }),
+  ],
+  [
+    "categorical_view_other_kind_version",
+    edit(quality, (m) => {
+      const view = m.outputs.views.icclasses;
+      if (view) view.kind_version = 2;
+    }),
+  ],
+  [
     "categorical_name_taken",
     edit(quality, (m) => {
       const total = m.outputs.categorical?.["nemar-quality:dominantClass"];
@@ -605,6 +619,10 @@ describe("plugin manifest vectors", () => {
     expect(v("categorical_not_prefixed")?.problem).toBe("metric_not_prefixed");
     expect(v("categorical_view_undeclared")?.problem).toBe("categorical_view_undeclared");
     expect(v("categorical_name_taken")?.problem).toBe("categorical_name_taken");
+    expect(v("categorical_view_not_categorical")?.problem).toBe("categorical_view_not_categorical");
+    expect(v("categorical_view_other_kind_version")?.problem).toBe(
+      "categorical_view_not_categorical",
+    );
   });
 
   test("a manifest is judged by #/$defs/PluginManifest: the document root accepts what it refuses", () => {

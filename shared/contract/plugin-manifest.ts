@@ -22,7 +22,8 @@
  *
  * `outputs.categorical` (optional) declares the class totals a run sums from one of the plugin's own views
  * (neuroschema 0.8.0 `datasetRecipeSummary.categorical`, keyed by metric name): `from_view` names the view
- * whose per-recording content is summed, so the name has one producer. Its direction is always `none`.
+ * whose per-recording content is summed, so the name has one producer. Its direction is always `none`, and
+ * the view must be of a kind whose content holds classes (`PLUGIN_CATEGORICAL_KINDS`).
  *
  * A view is data a browser draws, never an image (ADR 0137): a kind and its version from the neuroschema
  * view registry, a caption, and its roles. A role is either produced by the plugin (a format, a byte cap
@@ -81,6 +82,17 @@ export const PLUGIN_MANIFEST_MAX_BYTES = 65_536;
 export const PLUGIN_MAX_METRICS = 64;
 /** The most class totals a plugin declares (`outputs.categorical`). */
 export const PLUGIN_MAX_CATEGORICAL = 16;
+
+/**
+ * The view kinds a class total can be summed from: those whose content holds classes and their counts
+ * (`content.nemar.ic-classes.v1`, the content `categoricalSummary` sums). The view registry has no
+ * "categorical" flag, so the list is declared here and held to the registry by
+ * test/plugin-manifest-contract.unit.test.ts (each kind is registered with that content, and no other
+ * registered kind has it). A kind and its version: another version's content is not known to hold classes.
+ */
+export const PLUGIN_CATEGORICAL_KINDS = Object.freeze([
+  Object.freeze({ kind: "nemar.ic-classes", kind_version: 1 }),
+] as const);
 export const PLUGIN_MAX_VIEWS = 16;
 export const PLUGIN_MAX_VIEW_ROLES = 8;
 /** At most two dimensions, rows then columns: a role is a table or a JSON document. */
@@ -295,6 +307,7 @@ export const PLUGIN_MANIFEST_PROBLEMS = [
   "metric_not_prefixed",
   "interpretation_unearned",
   "categorical_view_undeclared",
+  "categorical_view_not_categorical",
   "categorical_name_taken",
 ] as const;
 
@@ -304,7 +317,8 @@ export const PLUGIN_MANIFEST_PROBLEMS = [
  * metric and class total is named `<plugin>:<name>` with the manifest's own name as the prefix
  * (`metric_not_prefixed`); every metric and class total is `descriptive` until an ADR lifts the rule
  * (`interpretation_unearned`, ADR 0146 decision 10); a class total's `from_view` is one of the plugin's
- * own views (`categorical_view_undeclared`); no class total shares a name with a metric
+ * own views (`categorical_view_undeclared`), of a kind in {@link PLUGIN_CATEGORICAL_KINDS}
+ * (`categorical_view_not_categorical`); no class total shares a name with a metric
  * (`categorical_name_taken`). Null when they hold.
  */
 export function pluginManifestProblem(
@@ -328,6 +342,13 @@ export function pluginManifestProblem(
   }
   for (const total of Object.values(categorical)) {
     if (!Object.hasOwn(views, total.from_view)) return "categorical_view_undeclared";
+  }
+  for (const total of Object.values(categorical)) {
+    const view = views[total.from_view];
+    const categoricalKind = PLUGIN_CATEGORICAL_KINDS.some(
+      (k) => k.kind === view?.kind && k.kind_version === view?.kind_version,
+    );
+    if (!categoricalKind) return "categorical_view_not_categorical";
   }
   for (const name of Object.keys(categorical)) {
     if (Object.hasOwn(metrics, name)) return "categorical_name_taken";
