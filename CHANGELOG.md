@@ -13,6 +13,45 @@ what merged, and this file says what it meant.
 Newest first. Dates are the tag's publication date, UTC. Backfilled from 0.9.16 onward;
 earlier releases are described only by their generated notes.
 
+## 0.10.63 - 2026-11-29
+
+### Added
+
+- **The administrator sees the confirming run's findings (owner request, 2026-11-28; ADR 0139).**
+  Many requests end `disagreed`: both runs answer fail, but the confirming run names no eligible code in common with the first, so a person decides, and until now only the first run's findings could be read.
+  The decision card's `auto_deny` of a first run with a confirming run now carries `confirm` (`review_id`, `state`, `verdict`, the four `questions`, `eligible_codes` as `eligibleCodesOf` finds them in its report, and `finding_codes`, every blocker and concern as `{code, question, document}` with no note) and, beside it, `first_verdict`, `first_eligible_codes` and `first_finding_codes`.
+  `nemar admin dataset publish show` prints one line under the automatic-denial line for each run (`first: fail · eligible changes_inconsistent(CHANGES)`, `confirming: fail · eligible readme_missing_or_stub(README) · also readme_mismatch(README)`), and `publish next` prints the same two lines for a `disagreed` request only.
+  `--json` is additive: the new fields are optional and appear only under `decision_card.auto_deny`, which only administrators read.
+  The agreement rule, the cap, the depositor's mail and the denial reasons are unchanged; the mail names the agreed codes alone.
+
+### Changed
+
+- **The public-upstream batch acknowledgment covers recording dates when the dataset credits its upstream (owner, 2026-11-28; ADR 0086 amendment).**
+  `nemar admin dataset publish acknowledge-batch` now also covers the recording dates of one closed table (`edf-startdate`, `edf-recording-startdate`, `snirf-measurement-date`, `nirx-header-date`, `brainvision-segment-date`, `acq-time-dated`) and partial reads of EDF/BDF, SNIRF, NIRx or BrainVision recordings (including an `unchecked` screen whose only gaps are such reads), when the upstream the lineage read from its own record has an open license, is open access by DataCite's access-rights statement and the repository's own field, and is declared by the dataset in `dataset_description.json` `SourceDatasets` or its deposit attestation; no byte match, and conversion edits never disqualify.
+  A source named only in the README is not a credit (new outcome `lineage_not_credited`), and restricted, embargoed or unknown access is `upstream_access`; a partial read of ZIP, MATLAB or HDF5 files, an encrypted or corrupt recording, a local user path, MATLAB or other free text, any kind outside the table, an unread sidecar or code file and photo files stay with a person.
+  The recorded reason reads "declares upstream <DOI> (<license>, open access), credited in SourceDatasets; acknowledged: <kinds>".
+  DR-NTU (Data) is added to the Dataverse installations the license lineage reads.
+- **A capped automatic denial no longer waits for a person (owner, 2026-11-28; ADR 0139 amendment).**
+  A request whose review and confirming run agreed while the automatic-denial limit had no room is denied when the 24-hour window has room, unless a person decides first.
+  The publication cron tick (every 30 minutes, production only, only in mode `on`) takes such requests oldest first, at most 10 a tick, and checks each again without a new model call: the request still waits and is named, the review is still the one in force over the same input digest, and the stored reasons are still eligible under today's rules.
+  It then denies with the same mail, reasons and audit row as a confirmed agreement; otherwise the request is marked not eligible with the reason, and the decision card, `nemar admin dataset publish show` and the daily digest say why a person decides.
+  Approving, denying or restoring a capped request first ends the wait, and so does an administrator's recorded override (an approval over the fail whose dispatch failed). A request capped in shadow mode, or before this release, is not resumed, and its line still says a person decides.
+  Migration 0167 adds two columns to `publication_reviews`.
+- **The recipe registry's engine follows the eegprep pin of nemar-process #123 (FX3; owner, 2026-11-28).**
+  `nemar-floor` and `nemar-ica` now declare `eegprep@0.5.0+4df5bbe8cd4adcdcc9e1235b59d05854338778f4` (the commit of sccn/eegprep#832, the ASR reconstruction fix) in place of `...+871bc7f8a03b6d925330c598e8dcd18b835614d3`; both recipe versions stay `1.0.0-b2`, as nemar-process left them. A runner or Tapis record from an image that still carries the old engine holds as `tuple_mismatch` until the image `COMPUTE_RUNTIME_IMAGE` names is repinned to the nemar-process build with the new pin.
+- **neuroschema 0.6.2 is vendored (`NEUROSCHEMA_VERSION` 0.6.2).**
+  0.6.1's schemas with the sensor-field and sensor-layout vectors regenerated at eegprep `4df5bbe8` (nemarOrg/neuroschema#51), so the vectors' reference commit stays the recipes' engine; every number in the vectors is unchanged, and the served `metadata.json` says 0.6.2.
+
+### Fixed
+
+- **The resume of a capped automatic denial never acts on a stale commit or an old row (0.10.63 seam review; ADR 0139 amendment).**
+  Before it denies, the resume reads the dataset repository's `main` with the approval gate's own check; a moved head ends the wait as `head_moved` (a person decides), and a read that fails denies nothing and is tried on the next tick.
+  A row capped more than 72 hours ago ends as `expired`, so switching the mode back to `on` never denies old requests, and an identifier-screen acknowledgment recorded after the row was capped ends it as an administrator's decision.
+  The decision card and `nemar admin dataset publish show` no longer print "Mail reason" lines for a request the resume did not deny.
+  Migration 0168 widens `auto_deny_resume_why` to the two new words.
+- The 0.10.60 entry said automatic denial is limited to 100 "a UTC day"; the limit has always counted the previous 24 hours, a rolling window.
+  The administrators' mail, the decision card, `publish show`, the digest and the `wrangler-sccn.toml` comment now say "The automatic-denial limit (100 in 24 hours) was reached", and that a request capped in `on` is still pending and checked again when the limit has room.
+
 ## 0.10.62 - 2026-11-28
 
 ### Changed

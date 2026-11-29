@@ -2852,6 +2852,8 @@ export const DATAVERSE_HOSTS: ReadonlySet<string> = new Set([
   "archaeology.datastations.nl",
   "dataverse.nl",
   "dataverse.harvard.edu",
+  // DR-NTU (Data), Nanyang Technological University (`10.21979`): three queued datasets' upstream.
+  "researchdata.ntu.edu.sg",
 ]);
 
 /** A Dataverse landing page: its host and the persistent id, as the installation registered it. */
