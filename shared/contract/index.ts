@@ -59,7 +59,7 @@ export * from "./compute-runner.js";
 // The live progress object `nemar.progress.v1` a pipeline job reports while it runs (ADR 0134, epic
 // #2324 phase 2). Its JSON Schema is copied byte for byte by nemarOrg/nemar-process.
 export * from "./compute-progress.js";
-// The quality plugin manifest `nemar.plugin-manifest.v1` (ADR 0134, epic #2324 phase 2). Its JSON Schema
+// The quality plugin manifest `nemar.plugin-manifest.v2` (ADR 0134, ADR 0146; epics #2324 and #2524). Its JSON Schema
 // is copied byte for byte by nemarOrg/nemar-process.
 export * from "./plugin-manifest.js";
 // The standalone launcher's documents (ADR 0134 decision 8, epic #2324 phase 6): the local launch
