@@ -693,6 +693,58 @@ const DOCUMENT_CORPUS: [string, Loose][] = [
     }),
   ],
   [
+    "class totals with no counts",
+    classEdit((t) => {
+      t.counts = [];
+    }),
+  ],
+  [
+    "class totals with 65 counts",
+    classEdit((t) => {
+      t.counts = Array.from({ length: 65 }, () => 1);
+    }),
+  ],
+  [
+    "class totals with an empty mean",
+    classEdit((t) => {
+      t.mean_summed_variance_pct = [];
+    }),
+  ],
+  [
+    "class totals with 65 means",
+    classEdit((t) => {
+      t.mean_summed_variance_pct = Array.from({ length: 65 }, () => 1);
+    }),
+  ],
+  [
+    "class totals with a classifier of 64 characters",
+    classEdit((t) => {
+      t.classifier = "c".repeat(64);
+      t.categories = ["a"];
+    }),
+  ],
+  [
+    "class totals with a classifier of 65 characters",
+    classEdit((t) => {
+      t.classifier = "c".repeat(65);
+      t.categories = ["a"];
+    }),
+  ],
+  [
+    "class totals with a category of 128 characters",
+    classEdit((t) => {
+      t.classifier = null;
+      t.categories = ["a".repeat(128)];
+    }),
+  ],
+  [
+    "class totals with a category of 129 characters",
+    classEdit((t) => {
+      t.classifier = null;
+      t.categories = ["a".repeat(129)];
+    }),
+  ],
+  [
     "class totals with no categories",
     classEdit((t) => {
       t.classifier = null;
@@ -758,6 +810,23 @@ describe("the dataset document mirror agrees with Ajv", () => {
       );
     });
   }
+
+  test("each class-total bound has its case, refused on both sides", () => {
+    // Guards the guard: a mirror that loosens one of these caps fails the agreement above.
+    for (const name of [
+      "class totals with no counts",
+      "class totals with 65 counts",
+      "class totals with an empty mean",
+      "class totals with 65 means",
+      "class totals with a classifier of 65 characters",
+      "class totals with a category of 129 characters",
+    ]) {
+      const doc = DOCUMENT_CORPUS.find(([n]) => n === name)?.[1];
+      expect(doc, name).toBeDefined();
+      expect(validateDocument(doc), name).toBe(false);
+      expect(DatasetQualityDocumentSchema.safeParse(doc).success, name).toBe(false);
+    }
+  });
 
   test("the corpus has documents on both sides", () => {
     const verdicts = DOCUMENT_CORPUS.map(([, d]) => validateDocument(d));
