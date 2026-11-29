@@ -17,10 +17,21 @@ earlier releases are described only by their generated notes.
 
 ### Changed
 
+- **A capped automatic denial no longer waits for a person (owner, 2026-11-28; ADR 0139 amendment).**
+  A request whose review and confirming run agreed while the automatic-denial limit had no room is denied when the 24-hour window has room, unless a person decides first.
+  The publication cron tick (every 30 minutes, production only, only in mode `on`) takes such requests oldest first, at most 10 a tick, and checks each again without a new model call: the request still waits and is named, the review is still the one in force over the same input digest, and the stored reasons are still eligible under today's rules.
+  It then denies with the same mail, reasons and audit row as a confirmed agreement; otherwise the request is marked not eligible with the reason, and the decision card, `nemar admin dataset publish show` and the daily digest say why a person decides.
+  Approving, denying or restoring a capped request first ends the wait, and so does an administrator's recorded override (an approval over the fail whose dispatch failed). A request capped in shadow mode, or before this release, is not resumed, and its line still says a person decides.
+  Migration 0167 adds two columns to `publication_reviews`.
 - **The recipe registry's engine follows the eegprep pin of nemar-process #123 (FX3; owner, 2026-11-28).**
   `nemar-floor` and `nemar-ica` now declare `eegprep@0.5.0+4df5bbe8cd4adcdcc9e1235b59d05854338778f4` (the commit of sccn/eegprep#832, the ASR reconstruction fix) in place of `...+871bc7f8a03b6d925330c598e8dcd18b835614d3`; both recipe versions stay `1.0.0-b2`, as nemar-process left them. A runner or Tapis record from an image that still carries the old engine holds as `tuple_mismatch` until the image `COMPUTE_RUNTIME_IMAGE` names is repinned to the nemar-process build with the new pin.
 - **neuroschema 0.6.2 is vendored (`NEUROSCHEMA_VERSION` 0.6.2).**
   0.6.1's schemas with the sensor-field and sensor-layout vectors regenerated at eegprep `4df5bbe8` (nemarOrg/neuroschema#51), so the vectors' reference commit stays the recipes' engine; every number in the vectors is unchanged, and the served `metadata.json` says 0.6.2.
+
+### Fixed
+
+- The 0.10.60 entry said automatic denial is limited to 100 "a UTC day"; the limit has always counted the previous 24 hours, a rolling window.
+  The administrators' mail, the decision card, `publish show`, the digest and the `wrangler-sccn.toml` comment now say "The automatic-denial limit (100 in 24 hours) was reached", and that a request capped in `on` is still pending and checked again when the limit has room.
 
 ## 0.10.62 - 2026-11-28
 

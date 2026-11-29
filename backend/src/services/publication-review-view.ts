@@ -73,6 +73,8 @@ import {
   PASS_MINIMUMS_LINE,
   READY_TO_APPROVE_HEADLINE,
   REVIEW_PASSED_NEEDS_ACK_HEADLINE,
+  autoDenyDailyCapOf,
+  autoDenyResumeWhyOf,
   autoDenyStateLine,
   passAnswerLines,
   passGateLine,
@@ -1131,7 +1133,13 @@ export async function publicationReviewEmailSection(
         ? section
         : { ...section, lines: [licensePermissionRecordedLine(d.permission), ...section.lines] };
     const state = d.row?.autoDenyState ?? "none";
-    const line = isOneOf(AUTO_DENY_STATES, state) ? autoDenyStateLine(state) : null;
+    const line = isOneOf(AUTO_DENY_STATES, state)
+      ? autoDenyStateLine(state, {
+          cap: autoDenyDailyCapOf(env.PUBLICATION_AUTO_DENY_DAILY_CAP),
+          resumeWhy: autoDenyResumeWhyOf(d.row?.autoDenyResumeWhy ?? null),
+          cappedMode: d.row?.autoDenyCappedMode ?? null,
+        })
+      : null;
     return line === null
       ? withPermission
       : { ...withPermission, lines: [line, ...withPermission.lines] };

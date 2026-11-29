@@ -38,19 +38,30 @@ import {
   AUTO_DENY_DOCS_URL,
   AUTO_DENY_FINDING_CODES,
   AUTO_DENY_REASON_CODES,
+  AUTO_DENY_RESUME_BATCH,
+  AUTO_DENY_RESUME_WHY,
+  AUTO_DENY_RESUME_WHY_COPY,
   AUTO_DENY_STATES,
   AUTO_DENY_STATE_COPY,
   CONFIRMING_EFFORT,
   CONFIRMING_MODEL,
+  DIGEST_NOT_RESUMED_HEADING,
+  DIGEST_NOT_RESUMED_INTRO,
+  DIGEST_STATE_HEADING,
   type EligibilityInput,
+  INELIGIBLE_WHY,
+  RESUME_WHY_OF_INELIGIBLE,
   autoDenyCodeLine,
   autoDenyCodesColumn,
   autoDenyCodesOf,
   autoDenyDailyCapOf,
+  autoDenyDigestMode,
   autoDenyEligibility,
   autoDenyModeOf,
   autoDenyReasonLine,
+  autoDenyResumeWhyOf,
   autoDenyStateLine,
+  autoDenyStateStatement,
   confirmationOf,
   deniedReasonOf,
   eligibleCodesOf,
@@ -639,15 +650,93 @@ describe("the copy", () => {
   });
 
   test("the administrators' lines say disagreed and recommended: deny, and none says nothing", () => {
-    expect(autoDenyStateLine("none")).toBeNull();
-    expect(autoDenyStateLine("disagreed")).toContain("Automated review disagreed");
-    expect(autoDenyStateLine("capped")).toContain("Recommended: deny");
-    expect(autoDenyStateLine("would_deny")).toContain("Would deny");
-    expect(autoDenyStateLine("confirm_failed")).toContain("did not finish");
-    expect(autoDenyStateLine("no_service_account")).toContain(
+    expect(autoDenyStateLine("none", { cap: 100 })).toBeNull();
+    expect(autoDenyStateLine("disagreed", { cap: 100 })).toContain("Automated review disagreed");
+    expect(autoDenyStateLine("capped", { cap: 100 })).toContain("Recommended: deny");
+    expect(autoDenyStateLine("would_deny", { cap: 100 })).toContain("Would deny");
+    expect(autoDenyStateLine("confirm_failed", { cap: 100 })).toContain("did not finish");
+    expect(autoDenyStateLine("no_service_account", { cap: 100 })).toContain(
       "Service account missing; nothing was denied",
     );
-    expect(autoDenyStateLine("restored")).toContain("restored by an administrator");
+    expect(autoDenyStateLine("restored", { cap: 100 })).toContain("restored by an administrator");
+  });
+
+  test("capped: the limit is N in 24 hours, a rolling window, and NEMAR checks it again when there is room (owner, 2026-11-28)", () => {
+    expect(autoDenyStateStatement("capped", { cap: 100, cappedMode: "on" })).toBe(
+      "Recommended: deny. The automatic-denial limit (100 in 24 hours) was reached. This request is still pending; NEMAR checks it again when the limit has room.",
+    );
+    expect(autoDenyStateLine("capped", { cap: 7, cappedMode: "on" })).toContain(
+      "The automatic-denial limit (7 in 24 hours) was reached.",
+    );
+    // Without a number, the sentence still reads, and never says "today" or a day.
+    expect(autoDenyStateStatement("capped", { cap: null, cappedMode: "on" })).toBe(
+      "Recommended: deny. The automatic-denial limit was reached. This request is still pending; NEMAR checks it again when the limit has room.",
+    );
+    // It promises the check, never the denial.
+    expect(autoDenyStateStatement("capped", { cap: 100, cappedMode: "on" })).not.toMatch(
+      /denies it/,
+    );
+    const every = [
+      ...AUTO_DENY_STATES.map((st) => autoDenyStateStatement(st, { cap: 100 })),
+      ...AUTO_DENY_STATES.map((st) => autoDenyStateStatement(st, { cap: 100, cappedMode: "on" })),
+      ...Object.values(AUTO_DENY_STATE_COPY).flatMap((c) => [c.statement, c.read, c.remedy]),
+      autoDenyDigestMode("on", 100),
+      ...Object.values(DIGEST_STATE_HEADING),
+      DIGEST_NOT_RESUMED_HEADING,
+      DIGEST_NOT_RESUMED_INTRO,
+    ];
+    for (const line of every) {
+      expect(line).not.toMatch(/today|UTC day|per day|a day\b|daily cap/i);
+    }
+    expect(autoDenyDigestMode("on", 100)).toBe(
+      "Mode: on. Limit: 100 automatic denials in any 24 hours.",
+    );
+  });
+
+  test("each ineligible reason has the resume's word: what changed keeps its word, the rest is rules_changed", () => {
+    expect(RESUME_WHY_OF_INELIGIBLE).toEqual({
+      not_reported: "rules_changed",
+      unreadable: "rules_changed",
+      not_fail: "rules_changed",
+      no_eligible_reason: "rules_changed",
+      not_current: "not_current",
+      not_requested: "not_requested",
+      anonymous: "anonymous",
+      earlier_auto_denials: "earlier_auto_denials",
+    });
+    expect(Object.keys(RESUME_WHY_OF_INELIGIBLE).sort()).toEqual([...INELIGIBLE_WHY].sort());
+    for (const why of Object.values(RESUME_WHY_OF_INELIGIBLE)) {
+      expect(AUTO_DENY_RESUME_WHY).toContain(why);
+    }
+  });
+
+  test("capped in shadow, or before the mode was recorded, says a person decides: only `on` is resumed", () => {
+    for (const cappedMode of ["shadow", null, undefined, "junk"]) {
+      const line = autoDenyStateStatement("capped", { cap: 100, cappedMode });
+      expect(line).toBe(
+        "Recommended: deny. The automatic-denial limit (100 in 24 hours) was reached. This request is still pending; a person decides.",
+      );
+      expect(line).not.toContain("NEMAR checks it again");
+    }
+    expect(AUTO_DENY_STATE_COPY.capped.statement).toBe(
+      "Recommended: deny. The automatic-denial limit was reached. This request is still pending; a person decides.",
+    );
+  });
+
+  test("a capped row the resume ended says why, and a not_eligible row without a why says what it always did", () => {
+    for (const why of AUTO_DENY_RESUME_WHY) {
+      const line = autoDenyStateLine("not_eligible", { cap: 100, resumeWhy: why });
+      expect(line).toContain("when the limit had room");
+      expect(line).toContain(AUTO_DENY_RESUME_WHY_COPY[why]);
+      expect(line).toContain("Decide the request yourself.");
+      expect(autoDenyResumeWhyOf(why)).toBe(why);
+    }
+    expect(autoDenyStateLine("not_eligible", { cap: 100 })).toContain(
+      "the request changed before the denial",
+    );
+    expect(autoDenyResumeWhyOf("anything")).toBeNull();
+    expect(autoDenyResumeWhyOf(null)).toBeNull();
+    expect(AUTO_DENY_RESUME_BATCH).toBe(10);
   });
 });
 
