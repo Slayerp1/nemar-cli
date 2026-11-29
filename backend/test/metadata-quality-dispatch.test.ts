@@ -24,10 +24,15 @@ import {
   signManifestCallbackToken,
   verifyMetadataQualityCallbackToken,
 } from "../src/services/github/callback-tokens";
+import { VALIDATOR_VERSION } from "../src/services/github/shared";
 import {
   METADATA_QUALITY_DAILY_CAP,
+  METADATA_QUALITY_REPORT_DEADLINE_MINUTES,
   METADATA_QUALITY_STAMP_SQL,
+  closeFailedAttempt,
+  closeStoredStatement,
   dispatchMetadataQuality,
+  pendingMetadataQualityAttempt,
   runMetadataQualitySweep,
   scheduleMetadataQualityReaderRun,
   scheduleMetadataQualityRun,
@@ -236,10 +241,15 @@ describe("the dispatch", () => {
   test("in_flight while a nonce is younger than the deadline; an older one is replaced and counted", async () => {
     seed(ON);
     const env = envFor(db);
-    stampAttempt(db, ON, V, "a".repeat(40), { minutesAgo: 59 });
+    stampAttempt(db, ON, V, "a".repeat(40), {
+      minutesAgo: METADATA_QUALITY_REPORT_DEADLINE_MINUTES - 1,
+    });
     expect(await dispatchMetadataQuality(env, ON, V, "catalog")).toBe("in_flight");
     expect(gh.dispatches()).toEqual([]);
-    stampAttempt(db, ON, V, "a".repeat(40), { minutesAgo: 61, failures: 1 });
+    stampAttempt(db, ON, V, "a".repeat(40), {
+      minutesAgo: METADATA_QUALITY_REPORT_DEADLINE_MINUTES + 1,
+      failures: 1,
+    });
     // Named, so the backoff its one failure set does not stand in the way of what is tested here.
     expect(await dispatchMetadataQuality(env, ON, V, "admin", { named: true })).toBe("dispatched");
     expect(stampsOf(db, ON).metadata_quality_failures).toBe(2);
@@ -306,7 +316,9 @@ describe("the dispatch", () => {
     expect(stampsOf(db, ON).metadata_quality_queued_version).toBe("1.1.0");
     // The older run ends unreported; the catalog run now takes the queued dataset before ON2, which was
     // never attempted, and its attempt clears the queue.
-    stampAttempt(db, ON, "1.0.0", "a".repeat(40), { minutesAgo: 61 });
+    stampAttempt(db, ON, "1.0.0", "a".repeat(40), {
+      minutesAgo: METADATA_QUALITY_REPORT_DEADLINE_MINUTES + 1,
+    });
     const dry = await runMetadataQualitySweep(env, {});
     expect(dry.candidates.map((c) => c.dataset_id)).toEqual([ON, ON2]);
     const applied = await runMetadataQualitySweep(env, { apply: true, limit: 1 });
@@ -329,11 +341,15 @@ describe("the dispatch", () => {
     );
     expect(stampsOf(db, ON).metadata_quality_queued_version).toBe("1.1.0");
     // A later version's stamp (what the catalog run dispatches: the latest) clears it.
-    stampAttempt(db, ON, "1.0.0", "a".repeat(40), { minutesAgo: 61 });
+    stampAttempt(db, ON, "1.0.0", "a".repeat(40), {
+      minutesAgo: METADATA_QUALITY_REPORT_DEADLINE_MINUTES + 1,
+    });
     expect(await dispatchMetadataQuality(env, ON, "1.2.0", "catalog")).toBe("dispatched");
     expect(stampsOf(db, ON).metadata_quality_queued_version).toBeUndefined();
     // Its run ends unreported: ON is a candidate again, but no longer ahead of ON2, never attempted.
-    stampAttempt(db, ON, "1.2.0", "a".repeat(40), { minutesAgo: 61 });
+    stampAttempt(db, ON, "1.2.0", "a".repeat(40), {
+      minutesAgo: METADATA_QUALITY_REPORT_DEADLINE_MINUTES + 1,
+    });
     const dry = await runMetadataQualitySweep(env, {});
     expect(dry.candidates.map((c) => c.dataset_id)).toEqual([ON2, ON]);
   });
@@ -746,6 +762,195 @@ describe("the administrator's catalog run, through the real route", () => {
     ]);
     expect(gh.calls).toEqual([]);
     expect(stampsOf(db, "on099995")).toEqual({});
+  });
+
+  test("a validator pin bump makes the latest version a candidate again (phase 1a.3)", async () => {
+    const conformance = (id: string, validator: string, digest: string) =>
+      db.run(
+        `INSERT INTO dataset_quality_records (dataset_id, dataset_version, namespace, checker_name,
+           checker_version, source_commit, tool_commit, input_sha256, document, facts, computed_at)
+         VALUES (?, ?, 'conformance', 'nemar-conformance', '1.0.0', ?, ?, ?, ?, NULL,
+                 '2026-12-01T00:00:00Z')`,
+        [
+          id,
+          V,
+          tagCommitOf(id, `v${V}`),
+          "7".repeat(40),
+          digest,
+          JSON.stringify({
+            provenance: { validator: { name: "@bids/validator", version: validator } },
+          }),
+        ],
+      );
+    seed("on099994"); // newest conformance at the pin: not a candidate
+    seedRecord("on099994");
+    conformance("on099994", VALIDATOR_VERSION, "2".repeat(64));
+    seed("on099995"); // newest conformance at another validator: a candidate
+    seedRecord("on099995");
+    conformance("on099995", "0.0.1", "2".repeat(64));
+    seed("on099996"); // an older row at another validator, the newest at the pin: not a candidate
+    seedRecord("on099996");
+    conformance("on099996", "0.0.1", "2".repeat(64));
+    conformance("on099996", VALIDATOR_VERSION, "3".repeat(64));
+    seed("on099997"); // a metadata record and no conformance row: not a candidate for this rule
+    seedRecord("on099997");
+    const r = await sweep({});
+    expect((r.body.candidates as { dataset_id: string }[]).map((c) => c.dataset_id)).toEqual([
+      "on099995",
+    ]);
+    // The dispatch stamps this Worker's pin; the run then comes back at an older validator (the
+    // workflow's main behind this pin) or with no conformance record (the validator failed): either way
+    // the dataset is not dispatched again for this pin, so a pin mismatch cannot churn the catalog.
+    const applied = await sweep({ apply: true, limit: 1 });
+    expect(applied.body.results).toEqual([
+      { dataset_id: "on099995", version: V, outcome: "dispatched" },
+    ]);
+    // Dispatched, not yet stored: the pin is the attempt's only.
+    expect(stampsOf(db, "on099995").metadata_quality_attempt_validator_pin).toBe(VALIDATOR_VERSION);
+    expect(stampsOf(db, "on099995").metadata_quality_validator_pin).toBeUndefined();
+    // Its result is stored (the result route's own close): the pin becomes the stored pin.
+    const attempt = await pendingMetadataQualityAttempt(realD1(db), "on099995");
+    if (attempt === null) throw new Error("no attempt");
+    await closeStoredStatement(realD1(db), "on099995", attempt).run();
+    expect(stampsOf(db, "on099995").metadata_quality_validator_pin).toBe(VALIDATOR_VERSION);
+    expect(stampsOf(db, "on099995").metadata_quality_attempt_validator_pin).toBeUndefined();
+    const again = await sweep({});
+    expect((again.body.candidates as { dataset_id: string }[]).map((c) => c.dataset_id)).toEqual(
+      [],
+    );
+    // A later pin (here: the stamp naming an older one) makes it a candidate once more.
+    db.run(
+      `UPDATE datasets SET sweep_stamps = json_set(sweep_stamps, '$.metadata_quality_validator_pin', '0.0.1')
+        WHERE dataset_id = 'on099995'`,
+    );
+    const next = await sweep({});
+    expect((next.body.candidates as { dataset_id: string }[]).map((c) => c.dataset_id)).toEqual([
+      "on099995",
+    ]);
+  });
+
+  describe("a failed run does not use up the pin's re-check (phase 1a.3, review round 2)", () => {
+    /** A dataset whose newest conformance record is at an older validator: a candidate for this pin. */
+    function pinCandidate(id: string): void {
+      seed(id);
+      seedRecord(id);
+      db.run(
+        `INSERT INTO dataset_quality_records (dataset_id, dataset_version, namespace, checker_name,
+           checker_version, source_commit, tool_commit, input_sha256, document, facts, computed_at)
+         VALUES (?, ?, 'conformance', 'nemar-conformance', '1.0.0', ?, ?, ?, ?, NULL,
+                 '2026-12-01T00:00:00Z')`,
+        [
+          id,
+          V,
+          tagCommitOf(id, `v${V}`),
+          "7".repeat(40),
+          "2".repeat(64),
+          JSON.stringify({
+            provenance: { validator: { name: "@bids/validator", version: "0.0.1" } },
+          }),
+        ],
+      );
+    }
+    const candidates = async () =>
+      ((await sweep({})).body.candidates as { dataset_id: string }[]).map((c) => c.dataset_id);
+    const age = (id: string, hours: number) =>
+      db.run(
+        `UPDATE datasets SET sweep_stamps = json_set(sweep_stamps, '$.metadata_quality_attempted_at',
+           datetime('now', '-${hours} hours')) WHERE dataset_id = ?`,
+        [id],
+      );
+
+    test("a 401 dispatch failure keeps no pin; the dataset stays eligible", async () => {
+      pinCandidate("on099995");
+      gh.dispatchStatus = 401;
+      const r = await sweep({ apply: true, limit: 1 });
+      expect(r.body.results).toEqual([
+        { dataset_id: "on099995", version: V, outcome: "dispatch_failed" },
+      ]);
+      const s = stampsOf(db, "on099995");
+      expect(s.metadata_quality_validator_pin).toBeUndefined();
+      expect(s.metadata_quality_attempt_validator_pin).toBeUndefined();
+      expect(await candidates()).toEqual(["on099995"]);
+    });
+
+    test("a fetch_failed close keeps no pin; once its backoff ends the dataset is eligible", async () => {
+      pinCandidate("on099995");
+      expect((await sweep({ apply: true, limit: 1 })).body.results).toEqual([
+        { dataset_id: "on099995", version: V, outcome: "dispatched" },
+      ]);
+      const attempt = await pendingMetadataQualityAttempt(realD1(db), "on099995");
+      if (attempt === null) throw new Error("no attempt");
+      await closeFailedAttempt(realD1(db), "on099995", attempt.nonce, "fetch_failed");
+      const s = stampsOf(db, "on099995");
+      expect(s.metadata_quality_validator_pin).toBeUndefined();
+      expect(s.metadata_quality_attempt_validator_pin).toBeUndefined();
+      // The per-version backoff governs the retry, not the pin.
+      expect(await candidates()).toEqual([]);
+      age("on099995", 7);
+      expect(await candidates()).toEqual(["on099995"]);
+    });
+
+    test("an attempt that never reports keeps no stored pin; past the deadline the dataset is eligible", async () => {
+      pinCandidate("on099995");
+      // A stored run at this pin earlier, then a new attempt that never reports.
+      db.run(
+        `UPDATE datasets SET sweep_stamps = json_set(COALESCE(sweep_stamps, '{}'),
+           '$.metadata_quality_validator_pin', ?) WHERE dataset_id = 'on099995'`,
+        [VALIDATOR_VERSION],
+      );
+      expect((await sweep({ apply: true, dataset_id: "on099995" })).body.results).toEqual([
+        { dataset_id: "on099995", version: V, outcome: "dispatched" },
+      ]);
+      expect(stampsOf(db, "on099995").metadata_quality_validator_pin).toBeUndefined();
+      // In flight: not a candidate. Past the report deadline with no result: eligible again.
+      expect(await candidates()).toEqual([]);
+      db.run(
+        `UPDATE datasets SET sweep_stamps = json_set(sweep_stamps, '$.metadata_quality_attempted_at',
+           datetime('now', '-${METADATA_QUALITY_REPORT_DEADLINE_MINUTES + 1} minutes'))
+         WHERE dataset_id = 'on099995'`,
+      );
+      expect(await candidates()).toEqual(["on099995"]);
+    });
+  });
+
+  test("a pin-bump re-check whose validator keeps failing waits out the per-version backoff (phase 1a.3)", async () => {
+    seed("on099995", {
+      sweepStamps: JSON.stringify({
+        metadata_quality_validator_pin: "0.0.1",
+        metadata_quality_attempt_version: V,
+        metadata_quality_failures: 1,
+      }),
+    });
+    db.run(
+      `UPDATE datasets SET sweep_stamps = json_set(sweep_stamps, '$.metadata_quality_attempted_at', datetime('now', '-1 hours'))
+        WHERE dataset_id = 'on099995'`,
+    );
+    seedRecord("on099995");
+    db.run(
+      `INSERT INTO dataset_quality_records (dataset_id, dataset_version, namespace, checker_name,
+         checker_version, source_commit, tool_commit, input_sha256, document, facts, computed_at)
+       VALUES ('on099995', ?, 'conformance', 'nemar-conformance', '1.0.0', ?, ?, ?, ?, NULL,
+               '2026-12-01T00:00:00Z')`,
+      [
+        V,
+        tagCommitOf("on099995", `v${V}`),
+        "7".repeat(40),
+        "2".repeat(64),
+        JSON.stringify({
+          provenance: { validator: { name: "@bids/validator", version: "0.0.1" } },
+        }),
+      ],
+    );
+    const held = await sweep({});
+    expect((held.body.candidates as { dataset_id: string }[]).map((c) => c.dataset_id)).toEqual([]);
+    db.run(
+      `UPDATE datasets SET sweep_stamps = json_set(sweep_stamps, '$.metadata_quality_attempted_at', datetime('now', '-7 hours'))
+        WHERE dataset_id = 'on099995'`,
+    );
+    const after = await sweep({});
+    expect((after.body.candidates as { dataset_id: string }[]).map((c) => c.dataset_id)).toEqual([
+      "on099995",
+    ]);
   });
 
   test("apply dispatches each candidate up to the limit and answers each outcome", async () => {

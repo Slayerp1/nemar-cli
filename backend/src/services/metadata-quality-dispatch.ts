@@ -41,11 +41,13 @@ import {
   errorClassName,
   triggerMetadataQualityRun,
 } from "./github/dispatch.js";
+import { VALIDATOR_VERSION } from "./github/shared.js";
 import { QUALITY_DATASET_GATE_SQL } from "./quality-documents.js";
 import { compareVersions } from "./quality-records.js";
 import {
   METADATA_QUALITY_ATTEMPTED_AT_PATH,
   METADATA_QUALITY_ATTEMPT_COMMIT_PATH,
+  METADATA_QUALITY_ATTEMPT_VALIDATOR_PIN_PATH,
   METADATA_QUALITY_ATTEMPT_VERSION_PATH,
   METADATA_QUALITY_CLAIMED_AT_PATH,
   METADATA_QUALITY_DAY_PATH,
@@ -53,6 +55,7 @@ import {
   METADATA_QUALITY_FAILURES_PATH,
   METADATA_QUALITY_NONCE_PATH,
   METADATA_QUALITY_QUEUED_VERSION_PATH,
+  METADATA_QUALITY_VALIDATOR_PIN_PATH,
 } from "./sweep-stamps.js";
 import { versionTagCommit } from "./zarr-source-check.js";
 
@@ -68,11 +71,11 @@ export const METADATA_QUALITY_SLICE_MAX = 25;
 export const METADATA_QUALITY_SLICE_DEFAULT = 10;
 
 /**
- * An attempt this young with its nonce still set is in flight. The workflow's job times out at 30
+ * An attempt this young with its nonce still set is in flight. The workflow's job times out at 65
  * minutes; an older attempt with no result counts as unreported, and the next dispatch replaces it and
  * counts the failure (there is no watchdog cron).
  */
-export const METADATA_QUALITY_REPORT_DEADLINE_MINUTES = 60;
+export const METADATA_QUALITY_REPORT_DEADLINE_MINUTES = 80;
 
 /**
  * Hours a dataset waits after an attempt, by its count of consecutive failures (1, 2, ... 5 and more).
@@ -83,10 +86,10 @@ export const METADATA_QUALITY_BACKOFF_HOURS: readonly number[] = [6, 12, 24, 48,
 
 /**
  * A result is accepted for this long after its run claimed the attempt, and refused (`result_late`)
- * after: the workflow's job timeout (30 minutes) plus 30 minutes for its three posting tries and clock
- * skew. A result that late is not one this run is still sending.
+ * after: the workflow's job timeout (65 minutes) plus 15 minutes for its posting tries and clock skew.
+ * A result that late is not one this run is still sending.
  */
-export const METADATA_QUALITY_RESULT_DEADLINE_MINUTES = 60;
+export const METADATA_QUALITY_RESULT_DEADLINE_MINUTES = 80;
 
 /** How long a dispatch waits for GitHub. */
 export const METADATA_QUALITY_DISPATCH_TIMEOUT_MS = 10_000;
@@ -228,7 +231,10 @@ const QUEUE_SQL = `UPDATE datasets
  * that read is kept). The failures: a pending attempt of the same version it replaces (unreported) is
  * counted; an attempt for another version starts the count again at 0. The one conditional write,
  * re-checking the dataset, the run in flight and the daily cap, so two concurrent dispatches stamp at
- * most one attempt. Bind: ?1 nonce, ?2 version, ?3 commit, ?4 dataset id, ?5 queued version to clear.
+ * most one attempt. The validator pin this Worker holds is stamped as the attempt's (?6), and the stored
+ * pin is cleared: only this attempt's stored result sets it again (CLOSE_STORED_SQL), so a pin bump
+ * re-checks a dataset once per stored run. Bind: ?1 nonce, ?2 version, ?3 commit, ?4 dataset id, ?5 queued version to clear,
+ * ?6 validator pin.
  */
 export const METADATA_QUALITY_STAMP_SQL = `UPDATE datasets
       SET sweep_stamps = json_remove(
@@ -242,8 +248,10 @@ export const METADATA_QUALITY_STAMP_SQL = `UPDATE datasets
               '${METADATA_QUALITY_ATTEMPT_VERSION_PATH}', ?2,
               '${METADATA_QUALITY_ATTEMPT_COMMIT_PATH}', ?3,
               '${METADATA_QUALITY_ATTEMPTED_AT_PATH}', datetime('now'),
-              '${METADATA_QUALITY_DAY_PATH}', date('now')),
+              '${METADATA_QUALITY_DAY_PATH}', date('now'),
+              '${METADATA_QUALITY_ATTEMPT_VALIDATOR_PIN_PATH}', ?6),
             '${METADATA_QUALITY_CLAIMED_AT_PATH}',
+            '${METADATA_QUALITY_VALIDATOR_PIN_PATH}',
             '${METADATA_QUALITY_ERROR_PATH}',
             CASE WHEN ?5 IS NOT NULL AND ${stamp(METADATA_QUALITY_QUEUED_VERSION_PATH, "")} = ?5
                  THEN '${METADATA_QUALITY_QUEUED_VERSION_PATH}' ELSE '$.metadata_quality_none' END)
@@ -263,7 +271,9 @@ const DISPATCH_FAILED_SQL = `UPDATE datasets
             json_set(sweep_stamps,
               '${METADATA_QUALITY_ERROR_PATH}', 'dispatch_failed',
               '${METADATA_QUALITY_FAILURES_PATH}', COALESCE(${stamp(METADATA_QUALITY_FAILURES_PATH, "")}, 0) + ?),
-            '${METADATA_QUALITY_NONCE_PATH}')
+            '${METADATA_QUALITY_NONCE_PATH}',
+            '${METADATA_QUALITY_ATTEMPT_VALIDATOR_PIN_PATH}',
+            '${METADATA_QUALITY_VALIDATOR_PIN_PATH}')
     WHERE dataset_id = ? AND ${stamp(METADATA_QUALITY_NONCE_PATH, "")} = ?`;
 
 /** The live attempt of a dataset, for the callback routes. Bind: dataset id. */
@@ -288,12 +298,15 @@ const CLAIM_SQL = `UPDATE datasets
 
 /**
  * A result landed (a record stored, or its duplicate): the attempt is closed and the failures and the
- * last error are cleared, and the queued version too when it is ?3 (the caller passes the queued version
+ * last error are cleared, the attempt's validator pin becomes the stored pin, and the queued version too when it is ?3 (the caller passes the queued version
  * it read when the record's version is at or above it, else NULL). Compare-and-set on the nonce.
  * Bind: ?1 dataset id, ?2 nonce, ?3 queued version to clear.
  */
 const CLOSE_STORED_SQL = `UPDATE datasets
-      SET sweep_stamps = json_remove(sweep_stamps,
+      SET sweep_stamps = json_remove(
+            json_set(sweep_stamps, '${METADATA_QUALITY_VALIDATOR_PIN_PATH}',
+              ${stamp(METADATA_QUALITY_ATTEMPT_VALIDATOR_PIN_PATH, "")}),
+            '${METADATA_QUALITY_ATTEMPT_VALIDATOR_PIN_PATH}',
             '${METADATA_QUALITY_NONCE_PATH}',
             '${METADATA_QUALITY_ERROR_PATH}',
             '${METADATA_QUALITY_FAILURES_PATH}',
@@ -303,21 +316,28 @@ const CLOSE_STORED_SQL = `UPDATE datasets
 
 /**
  * The run reported an error, or its report was refused: the word recorded, the failure counted, the
- * nonce dropped; nothing stored. Compare-and-set on the nonce. Bind: word, dataset id, nonce.
+ * nonce and both validator pins dropped (a failed run does not use up the pin's re-check); nothing
+ * stored. Compare-and-set on the nonce. Bind: word, dataset id, nonce.
  */
 const CLOSE_FAILED_SQL = `UPDATE datasets
       SET sweep_stamps = json_remove(
             json_set(sweep_stamps,
               '${METADATA_QUALITY_ERROR_PATH}', ?,
               '${METADATA_QUALITY_FAILURES_PATH}', COALESCE(${stamp(METADATA_QUALITY_FAILURES_PATH, "")}, 0) + 1),
-            '${METADATA_QUALITY_NONCE_PATH}')
+            '${METADATA_QUALITY_NONCE_PATH}',
+            '${METADATA_QUALITY_ATTEMPT_VALIDATOR_PIN_PATH}',
+            '${METADATA_QUALITY_VALIDATOR_PIN_PATH}')
     WHERE dataset_id = ? AND ${stamp(METADATA_QUALITY_NONCE_PATH, "")} = ?`;
 
 /**
  * The catalog run's candidates: datasets passing the projection's gate, outside the reserved fixture
  * band, not in flight and not waiting out a backoff of their latest version, whose latest version has no
- * `metadataQuality` record at the current checker version; a queued version first, then never attempted,
- * then the oldest attempt. Bind: checker version, limit.
+ * `metadataQuality` record at the current checker version, or whose latest version's newest
+ * `conformance` record names another validator version than the pinned one and whose last STORED run
+ * was not already at this pin (phase 1a.3: a pin bump makes the catalog run re-check once, at the cap's
+ * pace; a stored run that comes back at another version, or whose validator fails, waits for the next
+ * pin; a failed or unreported attempt keeps no pin, so the per-version backoff governs its retry); a queued version first, then never
+ * attempted, then the oldest attempt. Bind: checker version, limit, validator version.
  */
 export const METADATA_QUALITY_CANDIDATES_SQL = `SELECT d.dataset_id, ${LATEST_VERSION_SQL} AS version
      FROM datasets d
@@ -327,9 +347,15 @@ export const METADATA_QUALITY_CANDIDATES_SQL = `SELECT d.dataset_id, ${LATEST_VE
       AND NOT ${inFlightSql()}
       AND NOT ${backoffSql(LATEST_VERSION_SQL)}
       AND ${LATEST_VERSION_SQL} IS NOT NULL
-      AND NOT EXISTS (SELECT 1 FROM dataset_quality_records r
+      AND (NOT EXISTS (SELECT 1 FROM dataset_quality_records r
             WHERE r.dataset_id = d.dataset_id AND r.namespace = 'metadataQuality'
               AND r.dataset_version = ${LATEST_VERSION_SQL} AND r.checker_version = ?1)
+        OR COALESCE((SELECT json_extract(r.document, '$.provenance.validator.version')
+              FROM dataset_quality_records r
+             WHERE r.dataset_id = d.dataset_id AND r.namespace = 'conformance'
+               AND r.dataset_version = ${LATEST_VERSION_SQL}
+             ORDER BY r.id DESC LIMIT 1) <> ?3, 0)
+            AND COALESCE(${stamp(METADATA_QUALITY_VALIDATOR_PIN_PATH)}, '') <> ?3)
     ORDER BY ${stamp(METADATA_QUALITY_QUEUED_VERSION_PATH)} IS NULL,
              ${stamp(METADATA_QUALITY_ATTEMPTED_AT_PATH)} IS NOT NULL,
              ${stamp(METADATA_QUALITY_ATTEMPTED_AT_PATH)},
@@ -478,7 +504,14 @@ export async function dispatchMetadataQuality(
   const nonce = freshNonce();
   const stamped = await db
     .prepare(METADATA_QUALITY_STAMP_SQL)
-    .bind(nonce, version, tagged.commit, datasetId, queuedSatisfiedBy(row.queued_version, version))
+    .bind(
+      nonce,
+      version,
+      tagged.commit,
+      datasetId,
+      queuedSatisfiedBy(row.queued_version, version),
+      VALIDATOR_VERSION,
+    )
     .run();
   if ((stamped.meta.changes ?? 0) !== 1) {
     // Something changed between the read and the write: read again to say what.
@@ -652,7 +685,7 @@ export async function runMetadataQualitySweep(
     candidates = (
       await db
         .prepare(METADATA_QUALITY_CANDIDATES_SQL)
-        .bind(METADATA_CHECKER.version, limit)
+        .bind(METADATA_CHECKER.version, limit, VALIDATOR_VERSION)
         .all<{ dataset_id: string; version: string | null }>()
     ).results;
   }

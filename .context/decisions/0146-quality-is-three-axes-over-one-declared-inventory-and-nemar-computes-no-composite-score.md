@@ -240,7 +240,7 @@ This clarifies decisions 11 and 12 for the metadata axis; it changes neither.
 - The checker runs in a central `nemarDatasets/.github` workflow (`run-metadata-quality`, authored in nemar-cli `.github/dataset-workflows/`), checked out of nemar-cli `main` and never from a ref the dispatch names, over the commit of the version's tag (ADR 0143), read as git data with nothing from the dataset executed.
   The Worker dispatches it with a one-shot callback token and stores what its result route accepts, append-only, in `dataset_quality_records`.
 - The record carries, beside the closed `metadataQuality` document, the checker's facts the 0.7.0 schema has no member for (the recording tally, the reader it relied on, the legacy profile), counts and booleans only, and `tool_commit`, the nemar-cli commit the checker ran from; neither is projected.
-- The result route takes a result within 60 minutes of its run's claim (the job's 30-minute timeout plus 30 for its posting tries) and refuses a later one (`result_late`).
+- The result route takes a result within 80 minutes of its run's claim (the job's 65-minute timeout plus 15 for its posting tries; 60 and 30 plus 30 before phase 1a.3) and refuses a later one (`result_late`).
 - Dispatch is gated by `METADATA_QUALITY_DISPATCH`, the owner's dark switch: absent from `backend/wrangler-sccn.toml` (a test refuses it there), set only after the workflow is deployed, and first exercised on `nm099999` alone.
   The triggers are a new version row, a Zarr conversion that brings the reader's facts for a commit already checked without them, and an administrator's catalog run, under a daily cap; there is no cron.
 - The backoff after failed attempts is per version: it holds back a retry of the version that failed, never the check of a newer one, and an attempt for another version starts the count again.
@@ -248,6 +248,21 @@ This clarifies decisions 11 and 12 for the metadata axis; it changes neither.
   The queue is cleared by an attempt, or a stored record, of that version or a later one.
   An attempt that could not get the tag's commit (the tag is absent, or GitHub could not answer) is stamped with its word, so the catalog run moves past it.
 - The projection shows the selected record or nothing: when the selected record (the newest checker's of the latest version that has records) fails the schema or the item checks on read, the namespace is left out and the page bundle is marked degraded; an earlier version's record never stands in for it.
+
+## Amendment 2026-11-29: conformance and the archive tally (epic #2524 phase 1a.3)
+
+This clarifies decisions 2, 11 and 12 for conformance and the archive page; it changes none.
+
+- The same `run-metadata-quality` run lays out the tag's working tree (every git-tracked blob fetched while the read-only token is held, the `git-annex` branch best effort; checked out later with hooks and lazy fetching off) and runs the BIDS validator at the version the tool checkout's `validator-version.json` pins, without `--ignoreWarnings`.
+  The dataset is data to the validator, never configuration or code: Deno runs outside the tree with no configuration, lockfile or package.json read, cached modules only, an empty environment, and read access to the tree, network access to the public S3 remote host and nothing else.
+  Because Deno's read permission follows symlinks, every symlink of the tree except an annex link (its literal target, resolved lexically from its directory, inside the tree's `.git/annex/objects/`) is deleted before the validator runs, and the count is kept in the conformance facts.
+  Errors on unreadable annexed content are set apart by the pull request check's own classifier, ported and held to its fixtures, and only counted beside the document; which files are annexed is read from git (symlinks into the annex at the commit), never from a file's content.
+- The `conformance` record is the vendored 0.7.0 document: codes, sub-codes that match its pattern, severities, counts and versions, never a path or issue text; a sub-code of another shape is dropped and an out-of-shape code refuses the whole output.
+  The closed schema has no failed state, so a validator stage that leaves no parseable output stores no conformance record: the metadata record's facts carry the word (`validator_failed` or `validator_output_unexpected`), and the validator stage never fails the run.
+  A report is stored all or nothing, both records in one batch.
+- A validator pin bump makes the catalog run re-check a dataset whose latest version's newest conformance record names another validator version, once per pin (the pin is kept only when the attempt's result is stored, so a failed or unreported attempt leaves the retry to the per-version backoff); that run adds a conformance record and is a duplicate for the metadata record.
+- `GET /datasets/quality/metadata` tallies, per metadata element, the public datasets in each bucket of their selected record (the buckets add up to the public count), the legacy profile's true and null counts and the conformance passing and failing counts, with the checker, item-set and validator version spreads; counts only (decision 2).
+  The archive is the quality gate's datasets without the reserved fixture band and the `xx` prefix.
 
 ## Alternatives considered
 
