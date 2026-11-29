@@ -13,6 +13,18 @@ what merged, and this file says what it meant.
 Newest first. Dates are the tag's publication date, UTC. Backfilled from 0.9.16 onward;
 earlier releases are described only by their generated notes.
 
+## 0.10.64 - 2026-11-29
+
+### Changed
+
+- **The publication review runs on Opus 5.5 at medium, both runs (owner, 2026-11-29; ADR 0139 amendment).**
+  The first run moves from Haiku 5.5 at `max` to Opus 5.5 at `medium`, and the confirming run of an eligible fail from Sonnet 5.5 at `max` to the same Opus 5.5 at `medium`: a second, independent run over the same inputs.
+  Haiku 5.5 and Sonnet 5.5 are retired: the Worker refuses a new report on either (`report_invalid`), while every stored report on them still reads back, so earlier cards, verdicts and denials are unchanged (`STORED_REVIEW_MODELS`, `STORED_CONFIRMING_MODELS`).
+  A first run on the confirming model is now confirmed (it was `not_eligible` while the two models had to differ), and the depositor's denial mail says "Two independent automated reviews" instead of "on two different models".
+  The job and the Worker must agree on the confirming call, so the job (which checks out nemar-cli `main`) and the Worker change together with this release; a confirming run dispatched across the deploy ends `confirm_failed` and a person decides.
+  The staging Worker deploys from `dev` while the job still checks out `main`, so from this change's merge into `dev` until the release every staging first run is a Haiku report and is refused (`report_invalid`); production is not affected.
+  The offline calibration (`publication-review-calibrate`) calls the production shape by default, now Opus 5.5 at `medium`; a run on another model is made at that effort unless the caller passes a shape.
+
 ## 0.10.63 - 2026-11-29
 
 ### Added
