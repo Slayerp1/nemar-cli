@@ -43,6 +43,7 @@ import {
   metricPlugin,
   recordChecks,
 } from "../../../shared/contract/data-quality.js";
+import { QUALITY_DIRECTIONS } from "../../../shared/contract/quality-inventory.js";
 import { QUALITY_RELATIVE_LOCATION_SOURCE } from "../../../shared/contract/quality-route.js";
 import { readIJson, sha256HexOfBytes } from "../../../shared/contract/view-digest.js";
 import { PIPELINE_TERMS, type PipelineTermId } from "./compute-pipeline-eligibility.js";
@@ -511,7 +512,7 @@ export const QualityMetricSchema = z
     unit,
     description,
     bounds: RangeSchema.optional(),
-    direction: z.enum(["higher_better", "lower_better", "none"]).optional(),
+    direction: z.enum(QUALITY_DIRECTIONS).optional(),
     plugin: PluginRefSchema.optional(),
     recipe: RecipeRefSchema.optional(),
   })
