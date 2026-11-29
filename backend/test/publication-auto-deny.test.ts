@@ -452,6 +452,148 @@ describe("disagreement goes to the administrators", () => {
     });
   }
 
+  test("the administrator's card shows what each run found, and the depositor's mail shows neither", async () => {
+    await accounts();
+    h.envOverrides = { PUBLICATION_AUTO_DENY_MODE: "on" };
+    await withFakeResend(async (calls) => {
+      // Both runs fail, on different documents: the first on CHANGES, the confirming on the README.
+      const { firstId } = await firstRun({
+        blockers: ["changes_inconsistent"],
+        document: "changes",
+      });
+      const confirmId = await confirmRun(firstId, {
+        outcome: "reported",
+        report: confirmingBody({ blockers: ["readme_missing_or_stub", "provenance_unclear"] }),
+      });
+      expect(h.review(firstId).auto_deny_state).toBe("disagreed");
+      const res = await h.app.request(
+        `/admin/publish/${PROD_DATASET}/review`,
+        { headers: { Authorization: "Bearer autodeny-admin-key-0123456789abcdef01" } },
+        h.env(),
+      );
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      const auto = (JSON.parse(text) as { decision_card: { auto_deny: Record<string, unknown> } })
+        .decision_card.auto_deny;
+      expect(auto).toMatchObject({
+        state: "disagreed",
+        first_verdict: "fail",
+        first_eligible_codes: ["changes_inconsistent"],
+        first_finding_codes: [
+          { code: "changes_inconsistent", question: "complete_and_honest", document: "changes" },
+        ],
+        confirm: {
+          review_id: confirmId,
+          state: "reported",
+          verdict: "fail",
+          questions: { complete_and_honest: "fail", name_adequate: "pass" },
+          eligible_codes: ["readme_missing_or_stub"],
+          finding_codes: [
+            { code: "readme_missing_or_stub", question: "complete_and_honest", document: "readme" },
+            { code: "provenance_unclear", question: "complete_and_honest", document: "readme" },
+          ],
+        },
+      });
+      // No note of either run is in the automatic denial; the mail said nothing of the runs.
+      expect(JSON.stringify(auto)).not.toContain(NOTE_SENTINEL);
+      expect(depositorMails(calls)).toHaveLength(0);
+      for (const mail of adminMails(calls)) {
+        expect(textOf(mail.html ?? "")).not.toContain("changes_inconsistent");
+      }
+    });
+  });
+
+  test("the card reads the name context from the first run's served snapshot, as the denial does", async () => {
+    await accounts();
+    h.envOverrides = { PUBLICATION_AUTO_DENY_MODE: "on" };
+    const snapshot = (titles: string[], complete: boolean) =>
+      JSON.stringify({
+        v: 1,
+        enrichment: null,
+        enrichment_source: null,
+        dataset_description: { name: "Resting EEG in sixty adults", license: null, authors: [] },
+        lineage: {
+          outcome: "no_upstream_declared",
+          credited: false,
+          resolved_at: "2026-11-27 12:00:00",
+          declared_licenses: [],
+          source_titles: titles,
+          source_titles_complete: complete,
+        },
+      });
+    await withFakeResend(async () => {
+      const { requestId, userId } = seedScreenedRequest(h.db, { datasetId: PROD_DATASET });
+      const firstId = seedPublicationReview(h.db, {
+        requestId,
+        datasetId: PROD_DATASET,
+        state: "dispatched",
+        claimed: true,
+      });
+      // The Name follows no declared source's title: the name finding may deny.
+      h.db.run(
+        "UPDATE publication_reviews SET served_metadata = ?, inputs_served_at = datetime('now') WHERE id = ?",
+        [snapshot(["An Unrelated Upstream Paper Title"], true), firstId],
+      );
+      const body = reportBody({
+        blockers: ["name_not_descriptive"],
+        document: "dataset_description",
+      });
+      const questions = body.questions as Record<string, string>;
+      questions.name_adequate = "fail";
+      questions.complete_and_honest = "pass";
+      (body.findings as Array<Record<string, unknown>>)[0].question = "name_adequate";
+      const posted = await h.result(firstId, { outcome: "reported", report: body });
+      expect(posted.status).toBe(200);
+      await confirmRun(firstId, { outcome: "reported", report: confirmingBody({ blockers: [] }) });
+      expect(h.review(firstId).auto_deny_state).toBe("disagreed");
+      expect(userId).toBeGreaterThan(0);
+
+      const eligible = async () => {
+        const res = await h.app.request(
+          `/admin/publish/${PROD_DATASET}/review`,
+          { headers: { Authorization: "Bearer autodeny-admin-key-0123456789abcdef01" } },
+          h.env(),
+        );
+        expect(res.status).toBe(200);
+        const card = (await res.json()) as {
+          decision_card: { auto_deny: { first_eligible_codes: string[] } };
+        };
+        return card.decision_card.auto_deny.first_eligible_codes;
+      };
+      const setSnapshot = (value: string | null) =>
+        h.db.run(
+          "UPDATE publication_reviews SET served_metadata = ?, inputs_served_at = datetime('now') WHERE id = ?",
+          [value, firstId],
+        );
+
+      expect(await eligible()).toEqual(["name_not_descriptive"]);
+      // The Name equals a declared source's title, so it follows it: protected.
+      setSnapshot(snapshot(["Resting EEG in sixty adults"], true));
+      expect(await eligible()).toEqual([]);
+      // A declared source's title not kept whole, and no snapshot at all: not knowing protects it.
+      setSnapshot(snapshot([], false));
+      expect(await eligible()).toEqual([]);
+      setSnapshot(null);
+      expect(await eligible()).toEqual([]);
+    });
+  });
+
+  test("a first run the automatic denial has not acted on has no confirming run on its card", async () => {
+    await accounts();
+    h.envOverrides = { PUBLICATION_AUTO_DENY_MODE: "off" };
+    await withFakeResend(async () => {
+      await firstRun();
+      const res = await h.app.request(
+        `/admin/publish/${PROD_DATASET}/review`,
+        { headers: { Authorization: "Bearer autodeny-admin-key-0123456789abcdef01" } },
+        h.env(),
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { decision_card: { auto_deny: unknown } };
+      expect(body.decision_card.auto_deny).toBeNull();
+    });
+  });
+
   test("a confirming run that errors is confirm_failed, its own state with its own line, never a deny", async () => {
     await accounts();
     h.envOverrides = { PUBLICATION_AUTO_DENY_MODE: "on" };
