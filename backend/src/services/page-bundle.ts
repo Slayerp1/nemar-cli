@@ -40,6 +40,7 @@ import {
 } from "./data-router";
 import { parseNemarMetadata } from "./datacite";
 import { ORG_NAME } from "./github";
+import { readQualityExtensions } from "./quality-records";
 import { type PresignedUrlOptions, loadSummary } from "./s3";
 
 export interface CatalogRow {
@@ -77,6 +78,13 @@ export interface PageBundle {
    * cached (#2375 review). Name, description and the rest of the metadata stand.
    */
   pipeline_degraded: boolean;
+  /**
+   * True when the quality records (`extensions.metadataQuality`, ADR 0146 decision 11) could not be read,
+   * or the selected record failed its check on read: the metadata is served without the namespace (never
+   * with an older record in its place), and the bundle is not `complete`, so it is never cached without
+   * it. The rest of the metadata stands.
+   */
+  quality_degraded: boolean;
   summary: PageBundleComponent<unknown>;
   catalog_row: PageBundleComponent<CatalogRow | null>;
 }
@@ -166,6 +174,8 @@ interface EnrichedMetadataResult {
   enrichment_degraded: boolean;
   /** True when the pipeline's namespaces could not be read; see {@link PageBundle.pipeline_degraded}. */
   pipeline_degraded: boolean;
+  /** True when the quality records could not be read; see {@link PageBundle.quality_degraded}. */
+  quality_degraded: boolean;
 }
 
 async function loadEnrichedMetadata(
@@ -298,6 +308,7 @@ async function loadEnrichedMetadata(
   // public dataset, and a concealed deposit gets none. A failed read leaves them out, as `metadata.json`
   // does, and flags them missing, so the bundle is not `complete` and is never cached without them.
   let pipelineDegraded = false;
+  let qualityDegraded = false;
   if (row.anonymous !== 1) {
     try {
       Object.assign(metadata.extensions, await readPipelineExtensions(env.DB, datasetId));
@@ -307,11 +318,27 @@ async function loadEnrichedMetadata(
         `[page-bundle] pipeline extensions unavailable dataset=${datasetId} class=${err instanceof Error ? err.name : typeof err}`,
       );
     }
+    // The quality records (ADR 0146 decisions 11 and 12, epic #2524 phase 1a.2), by the very read
+    // `/<id>/metadata.json` serves, in a guard of their own: a failed read leaves them out and flags
+    // them missing, so the bundle is not `complete` and is never cached without them.
+    try {
+      const quality = await readQualityExtensions(env.DB, datasetId);
+      Object.assign(metadata.extensions, quality.extensions);
+      // A selected record that failed its check is left out, never replaced by an older one, and the
+      // bundle is not `complete`, so the gap is not cached.
+      qualityDegraded = quality.degraded;
+    } catch (err) {
+      qualityDegraded = true;
+      console.error(
+        `[page-bundle] quality records unavailable dataset=${datasetId} class=${err instanceof Error ? err.name : typeof err}`,
+      );
+    }
   }
   return {
     metadata,
     enrichment_degraded: enrichmentDegraded,
     pipeline_degraded: pipelineDegraded,
+    quality_degraded: qualityDegraded,
   };
 }
 
@@ -382,6 +409,7 @@ export function settled<T>(result: PromiseSettledResult<T>, label: string): Page
  *   - all ok AND published version AND summary.data null: false
  *     (S3 had no summary.json for a published version — backfill needed)
  *   - the pipeline's namespaces could not be read (`pipelineDegraded`): false
+ *   - the quality records could not be read (`qualityDegraded`): false
  *
  * Cache poisoning class: returning `true` for any partial-failure case would
  * let the caller cache an empty/broken bundle for the full SWR window. The
@@ -399,10 +427,12 @@ export function isBundleComplete(input: {
   resolvedVersion: string | null;
   /** The metadata was served without the pipeline's namespaces, which could not be read. */
   pipelineDegraded?: boolean;
+  /** The metadata was served without the quality records, which could not be read. */
+  qualityDegraded?: boolean;
 }): boolean {
   const { landing, metadata, summary, catalogRow, resolvedVersion } = input;
   if (!landing.ok || !metadata.ok || !summary.ok || !catalogRow.ok) return false;
-  if (input.pipelineDegraded === true) return false;
+  if (input.pipelineDegraded === true || input.qualityDegraded === true) return false;
   if (resolvedVersion === null) return true; // no version, no summary expected
   return summary.data !== null;
 }
@@ -502,6 +532,7 @@ export async function buildPageBundle(
     : metadataComponent;
   const enrichmentDegraded = metadataComponent.ok && metadataComponent.data.enrichment_degraded;
   const pipelineDegraded = metadataComponent.ok && metadataComponent.data.pipeline_degraded;
+  const qualityDegraded = metadataComponent.ok && metadataComponent.data.quality_degraded;
 
   // #1518: versionRows is ordered newest-first (pickVersion's own "fall
   // through to latest" default relies on the same assumption), so the
@@ -527,11 +558,13 @@ export async function buildPageBundle(
       catalogRow,
       resolvedVersion,
       pipelineDegraded,
+      qualityDegraded,
     }),
     landing,
     metadata,
     enrichment_degraded: enrichmentDegraded,
     pipeline_degraded: pipelineDegraded,
+    quality_degraded: qualityDegraded,
     summary,
     catalog_row: catalogRow,
   };
