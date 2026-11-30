@@ -387,7 +387,7 @@ the authors half of its question is answered by the fact that ADR 0065's inverte
   `attempts` is one slot per attempt, and a restart of an attempt that reached a model adds one,
   so nothing that happens to an attempt (a decline, a failed dispatch, the watchdog giving up) lowers what the calls before it cost.
   An attempt counts when it is still `dispatched`, has reported, or took its claim and did not end in a word that says no model was reached;
-  one nobody claimed (the workflow undeployed, Actions down) held no model, because the claim precedes any model spend, and does not count.
+  one nobody claimed (the workflow undeployed, Actions down) held no model, because the claim precedes any model spend, and does not count (since the amendment of 2026-11-29, #2554, a claimed run counts only once its inputs were served).
   Over a cap the row is `declined`, with the detail `depositor_limit` or `platform_limit`, both shown as `review_limit_reached`.
   An administrator's `start` is held by the platform's cap only; the call still counts toward the depositor's tally,
   because it costs the platform and bounds the depositor's own next request.
@@ -1207,3 +1207,10 @@ The job computes it with `nameFollowsUpstream` from the whole raw `Name` and the
 As with ADR 0142's version 3, the Worker accepts the key one release before the job emits it: the release carrying the parser, the reasons and the card comes first (#2495), and the job's one line that passes the sources comes in a later release (#2495's follow-up, merged after that release); until then every report reads as today.
 It is never sent to the model and never lowers `name_adequate`, so the model's answer about the name stays its own (ADR 0139's amendment of this date depends on that).
 Publications and README candidates are not upstream datasets: only a declared source (SourceDatasets, the enrichment's relations, the attestation) can make a `matches`, a `differs` or an `unknown`, and a Name that follows only a README candidate is `not_applicable`.
+
+## Amendment 2026-11-29 (owner, #2554): a run counts once its inputs are served
+
+The allowances count a model call from the point one can be made: a claimed run counts against the depositor's and the platform's allowance only once the Worker has served it its inputs (`inputs_served_at`), because the job builds the prompt from them and calls no model before (ADR 0139, decision 6).
+A run that stopped after its claim and before its inputs (a `main` that moved since the dispatch, a checkout that failed) is free, as an unclaimed one is; a `stale_head` from such a run is stored as `stale_head`, and after a serve it is stored as `workflow_failed` and counts, as before.
+On 2026-11-29 the earlier rule (the claim as the point of spend) let 87 moved branches spend 87 of the platform's 500 daily reviews.
+`inputs_served_at` keeps the first serve, so a restarted row that was once served counts, which over-counts and never under-counts.
