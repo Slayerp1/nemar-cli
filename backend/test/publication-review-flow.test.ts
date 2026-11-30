@@ -644,9 +644,33 @@ describe("the daily caps", () => {
       ids.push([pending(dataset).requestId, dataset]);
     }
     const slow = h.env({ DB: yieldingD1(realD1(h.db)) });
-    await Promise.all(ids.map(([id, dataset]) => h.screenResult(id, dataset, { bindings: slow })));
+    // A thousand simultaneous loopback connections to the GitHub stand-in exhaust the local
+    // sockets (fetch throws a TypeError and the row is recorded dispatch_failed, which frees its
+    // slot and would make the count depend on timing). The hand-overs still go to the real
+    // stand-in over HTTP, at most 64 at a time.
+    const realFetch = globalThis.fetch;
+    let inFlight = 0;
+    const waiting: (() => void)[] = [];
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      while (inFlight >= 64) await new Promise<void>((resolve) => waiting.push(resolve));
+      inFlight++;
+      try {
+        return await realFetch(input, init);
+      } finally {
+        inFlight--;
+        waiting.shift()?.();
+      }
+    }) as typeof fetch;
+    try {
+      await Promise.all(
+        ids.map(([id, dataset]) => h.screenResult(id, dataset, { bindings: slow })),
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
     const rows = h.reviews();
     expect(rows).toHaveLength(total);
+    expect(rows.filter((r) => r.detail === "dispatch_failed")).toHaveLength(0);
     expect(rows.filter((r) => r.state === "dispatched")).toHaveLength(PLATFORM_DAILY_CAP);
     expect(rows.filter((r) => r.detail === "platform_limit")).toHaveLength(6);
     expect(h.dispatches()).toHaveLength(PLATFORM_DAILY_CAP);
