@@ -61,7 +61,11 @@ import {
   runComputeAdvanceCron,
   sweepComputeCancellations,
 } from "./services/compute-advance";
-import { derivativesLogLine, runComputeDerivativesCron } from "./services/compute-derivatives";
+import {
+  derivativesLogLine,
+  runComputeDerivativesCron,
+  runComputeDerivativesTickCron,
+} from "./services/compute-derivatives";
 import { holdReaperLogLine, reapExpiredHolds } from "./services/compute-hold-reaper";
 import {
   pipelineDispatchLogLine,
@@ -1328,6 +1332,29 @@ export default {
               ),
             ),
         );
+        // Card C2 of the floor-then-ICA plan (#2584, ADR 0148 decision 9): the derivative store's storing
+        // tick. A child recipe waits for its parent to be `stored`, and the daily pass copies 100 objects a
+        // day. This pass keys at most 2 stamps, works on at most 3 copying rows and copies at most 50 objects
+        // every 30 minutes, at most 300 subrequests (`derivativeTickWorstCase`, which also counts this whole
+        // tick's worst against the allowance); expiry and the cleanup of ended rows stay the daily pass's.
+        // PRODUCTION-ONLY, and deliberately NOT in DEV_CRON_ALLOWLIST, for the daily pass's reason: it writes to
+        // and deletes from a private bucket. It also refuses outside exact production on its own, is dark
+        // wherever the derivatives bucket is not bound, reads no compute switch, makes no DOI and sends no mail.
+        // One line, only when it did something.
+        ctx.waitUntil(
+          runComputeDerivativesTickCron(env)
+            .then((r) => {
+              const log = r ? derivativesLogLine(r, "tick") : null;
+              if (log?.level === "error") console.error(log.line);
+              else if (log) console.log(log.line);
+            })
+            .catch((err) =>
+              console.error(
+                "[compute-derivatives] tick failed:",
+                err instanceof Error ? err.name : typeof err,
+              ),
+            ),
+        );
         // #2013 (epic #2005 phase A8, ADR 0118 decision 9): the ACCESS gateway-attributes reporter.
         // It sends each Slurm job's pseudonymous gateway user to ACCESS ONCE (the claim is one
         // conditional UPDATE made before the POST, and a report that may have been recorded is never
@@ -1630,7 +1657,7 @@ export default {
       ctx.waitUntil(
         runComputeDerivativesCron(env)
           .then((r) => {
-            const log = r ? derivativesLogLine(r) : null;
+            const log = r ? derivativesLogLine(r, "daily") : null;
             if (log?.level === "error") console.error(log.line);
             else if (log) console.log(log.line);
           })
