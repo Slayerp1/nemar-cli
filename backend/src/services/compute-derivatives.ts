@@ -690,11 +690,26 @@ export const FILL_CHECKPOINT_MAP_SQL = `UPDATE compute_derivatives SET checkpoin
   WHERE checkpoint_map IS NULL AND recipe = ?2 AND recipe_version = ?3`;
 
 /**
- * Remember a stamp decided without a derivative. `?1` the stamp, `?2` the word. Not for a stamp that has a
- * derivative of its own (a second call made it between the read and here): its row says what became of it.
+ * The stamp whose derivative a run of stamp alias `s` reads (ADR 0118, amendment of 2026-11-30): the run's own, or,
+ * for any stamp the store skipped as `duplicate_key` (an administrator's rerun that read what an earlier run read,
+ * or any other second stamp of a key), the stamp of the derivative that held its key when the skip was written
+ * (`compute_derivative_skips.held_by`, migration 0169). The holder is recorded, not matched: two derivatives of one
+ * tuple and input digest can differ in a key field the stamp does not carry (the serving index a run of the archive
+ * was handed), so matching the tuple could name either. NULL when there is neither, and for a skip written before
+ * 0169 (its holder was not recorded).
  */
-export const SKIP_STAMP_SQL = `INSERT OR IGNORE INTO compute_derivative_skips (stamp_id, word)
-  SELECT ?1, ?2 WHERE NOT EXISTS (SELECT 1 FROM compute_derivatives WHERE stamp_id = ?1)`;
+export const DERIVATIVE_STAMP_OF_SQL = (s: string): string => `COALESCE(
+    (SELECT o.stamp_id FROM compute_derivatives o WHERE o.stamp_id = ${s}.id),
+    (SELECT k.held_by FROM compute_derivative_skips k
+      WHERE k.stamp_id = ${s}.id AND k.word = 'duplicate_key'))`;
+
+/**
+ * Remember a stamp decided without a derivative. `?1` the stamp, `?2` the word, `?3` for `duplicate_key` the stamp
+ * of the derivative that holds the key (NULL for every other word). Not for a stamp that has a derivative of its
+ * own (a second call made it between the read and here): its row says what became of it.
+ */
+export const SKIP_STAMP_SQL = `INSERT OR IGNORE INTO compute_derivative_skips (stamp_id, word, held_by)
+  SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM compute_derivatives WHERE stamp_id = ?1)`;
 
 /**
  * Mark every row that is due `expired`, in one statement: not a `published` row, ever, and only a row with a
@@ -944,8 +959,9 @@ async function skipStamp(
   word: SkipWord,
   counts: DerivativeSyncCounts,
   field?: string,
+  heldBy: number | null = null,
 ): Promise<void> {
-  await db.prepare(SKIP_STAMP_SQL).bind(stamp.id, word).run();
+  await db.prepare(SKIP_STAMP_SQL).bind(stamp.id, word, heldBy).run();
   if (word === "duplicate_key") {
     counts.duplicate++;
     return;
@@ -1021,10 +1037,11 @@ async function keyNewStamps(
       // ineligible (unpublished or withdrawn) between the scan and this insert. Only the first two are final: an
       // ineligible dataset can become eligible again, so its stamp is left undecided for a later scan, which
       // applies the same eligibility rule and keys it once the dataset qualifies.
+      // The holder's stamp is recorded with the skip, so a run's views read the derivative that holds its key.
       const held = await db
-        .prepare("SELECT 1 AS held FROM compute_derivatives WHERE key = ?1")
+        .prepare("SELECT stamp_id FROM compute_derivatives WHERE key = ?1")
         .bind(decision.key)
-        .first<{ held: number }>();
+        .first<{ stamp_id: number }>();
       if (!held) {
         const exists = await db
           .prepare("SELECT 1 AS present FROM datasets WHERE dataset_id = ?1")
@@ -1032,7 +1049,8 @@ async function keyNewStamps(
           .first<{ present: number }>();
         if (exists) continue;
       }
-      await skipStamp(db, stamp, held ? "duplicate_key" : "dataset_gone", counts);
+      if (held) await skipStamp(db, stamp, "duplicate_key", counts, undefined, held.stamp_id);
+      else await skipStamp(db, stamp, "dataset_gone", counts);
     } catch (err) {
       console.error(`[compute-derivatives] stamp_failed stamp=${stamp.id} error=${errorName(err)}`);
       counts.errored++;
