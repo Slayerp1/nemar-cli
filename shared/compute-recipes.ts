@@ -294,7 +294,9 @@ export const COMPUTE_RECIPES: readonly ComputeRecipe[] = Object.freeze([
   }),
   Object.freeze({
     name: "nemar-ica",
-    version: "1.0.0-b2",
+    // 1.0.0-b3 starts from the floor as it is (floor-then-ica, option A): the floor's own values, run in the job
+    // or replayed from the stored floor's decisions file (`--floor-decisions`), in place of legacy NEMAR's.
+    version: "1.0.0-b3",
     appId: "nemar-launch",
     appVersion: "1.0.0",
     engine: RECIPE_ENGINE,
