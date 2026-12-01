@@ -1220,6 +1220,7 @@ It changes no code, no switch, no wrangler file and no version.
    A Tapis-executor pipeline run is refused with `tapis_unconfigured` (503) before any write, for every caller (step S3c of the portable compute plan, #2168), so no stamp, no job row and no ledger hold can appear that only a cancel would end.
    A runner run and a dry run are unaffected.
    **[amended 2026-11-27: in such a Worker the tenant sweep is quiet (`tapisUnconfigured: true`, no error word; nothing in the `live` pass, one information line in the daily `week` pass) while no Tapis job is live and no Tapis credential is present; it errors `unconfigured` when a Tapis job is live or a credential is present, and `tenant_unreadable` when that count cannot be read (#2501).]**
+   **[amended 2026-11-30: the same refusal covers a person's `POST /compute/jobs` and a NEW partner reservation (`POST /compute/holds`), both Tapis jobs: while compute is on they are refused `tapis_unconfigured` (503) before the hold, so no job row and no ledger hold is written (review of #2578).]**
 3. **Setting a Tapis credential where `COMPUTE_ENABLED` is `1` is the Tapis go-live.**
    It needs the items of `nemarOrg/nemar-process#9` settled and every Tapis mechanic selecting `executor = 'tapis'`, the tenant sweep's tag bind included.
    The bind (`handleUnbound` with `BIND_TAPIS_JOB_SQL`) selects no executor at the time of writing, so once Tapis is configured a Tapis job tagged `nemar_job:<a runner job's id>` could move that runner row; with no credential it is unreachable.
@@ -1250,3 +1251,34 @@ A route may still answer an earlier refusal of its own (an invalid specification
 The routes answer it as they already answered `compute_disabled` (503, the shared sentence), and `compute-source-scan.test.ts` names `createJob` among the switch's readers.
 Nothing that moves an existing job reads it: a job held before compute was turned off is still settled, reaped or expired as before, and only its submit waits for the switch.
 No switch, no wrangler file and no version changes.
+
+## Amendment 2026-11-30: an administrator may rerun a finished tuple
+
+Item 2 of the amendment of 2026-11-05 (#2011, phase A6) keeps one live or succeeded stamp per tuple, so a tuple that succeeded can never run again.
+That rule stays the default, because it is what keeps the daily dispatcher and the queue from spending the same run twice, but it blocks repeat drills and re-measurement on staging.
+
+1. **`rerun` is an administrator's, of one named dataset.**
+   `POST /admin/compute/pipeline/run` takes `rerun: true` with `dataset` only, never with `eligible` or `dry_run` (`invalid_body` naming `rerun`), and the command line is `nemar admin compute pipeline run <recipe> --dataset <id> --rerun`.
+   `dispatchPipelineJob` refuses a `rerun` from any actor but an administrator as `invalid_spec` naming `rerun`, before anything is read; `dispatchEligible` never passes it, so the cron and the queue keep the default.
+   Every other refusal is unchanged, `tapis_unconfigured` for a Tapis run on a Worker that cannot submit included.
+2. **A rerun passes a finished tuple, never a live one.**
+   Migration 0169 adds `rerun_of` to the stamp (0 for every ordinary claim) and puts it last in the key of the live index.
+   A rerun's claim sets `rerun_of` to the id of the tuple's newest succeeded stamp, read inside the insert, so the success it follows does not refuse it.
+   A stamp that is `dispatched` was claimed when that same stamp was the newest success, so it holds the same key and the rerun is still refused `live_attempt_exists`: two jobs never race on one tuple.
+   An ordinary claim is still refused after a rerun, because every tuple with a live or succeeded stamp holds one whose `rerun_of` is 0.
+   A rerun of a tuple that never succeeded is an ordinary claim.
+   A rerun whose record names another version or engine has `rerun_of` set to 0 when it succeeds, so it meets that tuple as a rewritten ordinary stamp does: it becomes the tuple's success, or ends `tuple_already_stamped` when the tuple already holds a live or succeeded stamp.
+   A rerun that is deferred (`source_commit_deferred`, `serving_index_deferred`) records the deferral as any run does, but nothing retries it: the cron and the queue never rerun, so its answer says the administrator issues the rerun again.
+3. **The record says it was a rerun.**
+   The new stamp has the next attempt number (and so its own idempotency key) and its `rerun_of`; the run's answer and the stamp view show `rerun_of`, and the audit row of the run carries `rerun: true`.
+4. **A rerun never overwrites a derivative.**
+   The derivative key does not contain the stamp or the attempt, so a rerun that read the same input has the same key: its insert adds nothing (`ON CONFLICT(key) DO NOTHING`), the stamp is recorded as a `duplicate_key` skip, and the first derivative stands.
+   A rerun that read something else (another serving index digest, say) has a key of its own and makes its own `canary` row, under the retention rules of ADR 0123.
+5. **What the grid and the run views show after a rerun.**
+   A row's run on the pipeline grid is the newest stamp while it is live, so a live rerun shows as live.
+   When the newest stamp has ended and its tuple has a succeeded stamp, the row's run is the tuple's succeeded stamp that holds a derivative, else its newest succeeded stamp, else the newest attempt; a failed rerun therefore leaves the success it followed on the grid, and a `duplicate_key` rerun leaves the run whose derivative stands.
+   A run's quality page (`RUN_QUALITY_SQL`) and its quality views (`RUN_VIEW_DERIVATIVE_SQL`) read the run's own derivative, or, for a run the store skipped as `duplicate_key`, the derivative that held its key when the skip was written (`DERIVATIVE_STAMP_OF_SQL`); the quality page still shows the run's own skip word.
+   The shared lookup covers any `duplicate_key` skip, not only a rerun's.
+   The holder is recorded with the skip (`compute_derivative_skips.held_by`, migration 0169), never matched from the stamp: two derivatives of one tuple and input digest can differ in the serving index a run of the archive was handed, so the tuple can name more than one.
+   A skip written before migration 0169 has no recorded holder (its key was not stored, so the holder cannot be derived exactly) and reads as not keyed.
+   The drill-down of a stamp still describes that stamp.
