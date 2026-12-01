@@ -208,7 +208,14 @@ export const STORED_CHECKPOINT = "stored";
  * later checkpoint that never ran (ADR 0134). Each counts at `preprocess`. nemar-process declares the
  * same ids as `PRE_CHECKS` beside `STEP_ORDER` in each recipe's `steps.py`.
  */
-export const RECIPE_PRE_CHECKS = ["qc_amplitude", "ica_eligibility", "iclabel_locations"] as const;
+// `floor_decisions` is nemar-ica's (1.0.0-b3): the stored floor's decisions for the recording cannot be used
+// (`floor_refused`), found before the floor's steps are replayed.
+export const RECIPE_PRE_CHECKS = [
+  "qc_amplitude",
+  "floor_decisions",
+  "ica_eligibility",
+  "iclabel_locations",
+] as const;
 
 /**
  * The quality plugins a recipe runs (ADR 0134 decisions 6 and 7, ADR 0137 decisions 4 and 5): each is a step of
@@ -335,6 +342,7 @@ export const COMPUTE_RECIPES: readonly ComputeRecipe[] = Object.freeze([
     checkpoints: Object.freeze([
       checkpoint("import", ["load", "signal_channels"]),
       checkpoint("preprocess", [
+        "floor_decisions",
         ...FLOOR_PREPROCESS_STEPS,
         "qc",
         "ica_eligibility",

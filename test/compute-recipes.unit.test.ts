@@ -783,7 +783,9 @@ describe("checkpoint maps (ADR 0134)", () => {
     "qc",
   ];
   const ICA_STEP_ORDER = [
-    ...FLOOR_STEP_ORDER,
+    ...FLOOR_STEP_ORDER.slice(0, 2),
+    "floor_decisions",
+    ...FLOOR_STEP_ORDER.slice(2),
     "ica_eligibility",
     "iclabel_locations",
     "asr",
@@ -897,6 +899,7 @@ describe("checkpoint maps (ADR 0134)", () => {
       }
     }
     const ica = findRecipe("nemar-ica");
+    expect(ica && checkpointOfStep(ica, "floor_decisions")).toBe("preprocess");
     expect(ica && checkpointOfStep(ica, "ica_eligibility")).toBe("preprocess");
     expect(ica && checkpointOfStep(ica, "iclabel_locations")).toBe("preprocess");
     const floor = findRecipe("nemar-floor");
