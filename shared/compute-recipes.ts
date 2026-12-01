@@ -264,7 +264,7 @@ const RECIPE_ENGINE = "eegprep@0.5.0+4df5bbe8cd4adcdcc9e1235b59d05854338778f4";
 export const COMPUTE_RECIPES: readonly ComputeRecipe[] = Object.freeze([
   Object.freeze({
     name: "nemar-floor",
-    version: "1.0.0-b2",
+    version: "1.0.0-b3",
     appId: "nemar-launch",
     appVersion: "1.0.0",
     engine: RECIPE_ENGINE,
@@ -287,9 +287,9 @@ export const COMPUTE_RECIPES: readonly ComputeRecipe[] = Object.freeze([
       checkpoint("preprocess", FLOOR_PREPROCESS_STEPS),
       checkpoint("quality", ["qc"]),
     ]),
-    // Six files per recording (record, channels, bad segments, sample mask, filters, qc) and three for the
-    // dataset: the policy's 5,000 stops at about 830 recordings, and an auto-dispatched dataset can hold more.
-    // 25,000 admits about 4,160.
+    // Six files per recording (record, channels, bad segments, sample mask, filters, qc) and four for the
+    // dataset (table, record, dataQuality, decisions): the policy's 5,000 stops at about 830 recordings, and an
+    // auto-dispatched dataset can hold more. 25,000 admits about 4,160.
     resultLimits: Object.freeze({ maxFiles: 25_000 }),
   }),
   Object.freeze({

@@ -1012,7 +1012,9 @@ jobs:
             recipes/nemar_process/nemar_ica/steps.py
             uv.lock
           sparse-checkout-cone-mode: false
-          ref: dev
+          # DRAFT (card C5 preview): nemar-floor 1.0.0-b3 lives on nemar-process's epic branch until the
+          # coordinated release; set back to `dev` when that epic has merged there, before this merges.
+          ref: epic/floor-then-ica
 
       # The deployed copies of onboard-openneuro.yml, run-pr-review.yml,
       # run-publication-review.yml and run-upstream-repull.yml, for the same reason
