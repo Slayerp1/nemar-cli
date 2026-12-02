@@ -23,6 +23,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:30-08:00 | S1R on dev: a release is now safe for the sampling rate | manager |  |
 | 2026-12-02T15:39-08:00 | S1 review round 2 (PR #2640): accept the mail.ts comment fix in this PR (comment only; it names redactSecretPaths and its two callers); scope widened in cards/S1.md | lead |  |
 | 2026-12-02T15:41-08:00 | S4 stop condition: signed S3 HEAD 403 -> 503 on nm000254 (63/101 probes), on003825, on004587, on006923, on005810; objects exist (anonymous HEAD 200); production main 9db9fdda (0.10.67) lacks 0319bf5b; owner notified; L2 decides the issue | manager |  |
+| 2026-12-02T15:44-08:00 | Q9: owner chose to file S4's 503 issue now; filed #2656. L2 still decides O3 (bulk client) after S2 | owner |  |
 
 ## Log
 
@@ -43,3 +44,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:38-08:00 | tick 15:38: S1 r2 delta review running, S4 active, O1 with owner, S8 waits for a slot; B11/B12 outline |
 | 2026-12-02T15:39-08:00 | S1 r2 delta: ready-with-fixes; lead widened scope to mail.ts comment (82ce72c5); final fix round sent (3 items), no further review |
 | 2026-12-02T15:41-08:00 | S4 done: evidence verified (5 sections, no IP, no credential); posted on 2636; repeat share within 60 s 73.9% (feeds S2/S2C); bulk client now ASN 45102 SIN 46% of data requests; L2 and S2 ready |
+| 2026-12-02T15:42-08:00 | dispatched S8 (claude-worker, Sonnet xhigh) and S2 (claude-opus, Opus xhigh) per status dispatch plan; L2 waits for the opus slot |
+| 2026-12-02T15:44-08:00 | filed #2656 (signed S3 HEAD 403 -> 503) on owner answer Q9 |
+| 2026-12-02T15:51-08:00 | S8 reported; evidence gate failed (credential grep matches 'Authorization: Bearer $CF_ANALYTICS_TOKEN' placeholders at lines 85, 95); sent back to impl-S8 in the same round; flag for owner: search text and private datasets' text go to Workers AI |
+| 2026-12-02T15:52-08:00 | S8 done: evidence passes gates after one send-back; posted on 2638; O6 to owner; Q7 and Q10 asked |
