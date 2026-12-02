@@ -1,10 +1,10 @@
 # Cut nemar-api Cloudflare cost (#2633)
 
-Status: DRAFT, awaiting owner approval.
-Written: 2026-12-02 by the lead (Opus, xhigh), from epic #2633 and sub-issues #2634, #2635 and #2636.
-Owner decisions already made (2026-12-02): yes to all three issues; plan with the lead, run through the manager loop; epic-dev structure where it fits.
+Status: DRAFT, awaiting owner approval; pack review done (section 7).
+Written: 2026-12-02 by the lead (Opus, xhigh), from epic #2633 and sub-issues #2634, #2635, #2636 and #2638.
+Owner decisions already made (2026-12-02): yes to all three original issues; plan with the lead, run through the manager loop; epic-dev structure where it fits; production sampling rate 0.2 (Q1); Workers AI filed as #2638 and added (Q2).
+Done by the owner's session on 2026-12-02 (step O0): production nemar-api Logs sampling set to 20% in the dashboard. **The next production deploy without S1R resets it to 100%, so no release of any kind ships before S1R is on `dev`** (risk R0).
 Decided by the owner and outside this plan: nobody sets a Cloudflare spend limit (hitting one stops the API).
-Out of scope: Workers AI ($14.14 in November), which no sub-issue covers (question Q2).
 
 ## 0. How the manager uses this plan
 
@@ -37,17 +37,19 @@ The repository's `AGENTS.md` and `.rules/` override this plan; no exceptions are
 
 The manager may merge, after the skill's merge gate:
 
-- S1, S1R and S2 into `dev` (S2 only after question Q3 is answered "accept");
+- S1, S1R, S1E and S2C into `dev` (squash);
+- S2 into `dev` only after question Q3 is answered "accept", or "accept with the changes I name" once those changes are applied;
 - S3 and S5 into the epic branch `feature/issue-2635-epic-path-index` (squash, as `.rules/git.md` says for phase PRs);
-- S6, the epic branch into `dev`, only after question Q4 is answered "approve" and every check of the full CI run is green; never with `--admin`.
+- S6, the epic branch into `dev`, with a merge commit, only after question Q4 is answered "approve" and every check of the full CI run is green; never with `--admin`.
 
-The manager never merges: a `dev` to `main` release pull request, the plan's own draft pull request (the owner merges it at CP4), any pull request in another repository, or anything with a deploy step of its own.
+The manager never merges: a `dev` to `main` release pull request, the plan's own draft pull request #2637 (the owner merges it at CP4), any pull request in another repository, or anything with a deploy step of its own.
 It never deploys, never runs a migration, never changes a Cloudflare dashboard, zone, WAF or rate-limit setting, and never sets a spend limit.
 
 ### Outward actions this plan authorizes (the owner's request of 2026-12-02)
 
-- Posting S4's verified findings as one comment on #2636 (the manager posts the worker's draft verbatim, after verifying it).
-- One closing comment on each of #2634, #2635 and #2636 when its production gate passed, quoting the numbers; the manager closes those three issues. The owner closes #2633.
+- Posting S4's verified findings as one comment on #2636, and S8's as one comment on #2638 (the manager posts each worker's draft verbatim, after verifying it).
+- Review findings and their outcomes as comments on this plan's own pull requests; `gh run rerun <id> --failed`, once per failure.
+- One closing comment on each of #2634, #2635 and #2636 when its production gate passed, quoting the numbers; the manager closes those three issues. The owner closes #2633 and #2638.
 - The phase sub-issues of #2635 and the epic branch, created by the lead at L1 with `project:epic-dev`.
 - At most one new issue for a code cause of the nm000254 503s, filed by the lead at L2 from S4's proposed body, when the fix does not become a step of this plan.
 
@@ -61,7 +63,7 @@ None.
 
 Tiers map to models in the board's Parity table: worker is Sonnet xhigh, worker-hard and lead are Opus xhigh, reviewers are Sonnet xhigh (the owner's rule).
 No frontier trigger: Fable only when the owner asks.
-The advisor (lead tier) is consulted, before any fix, on a finding that touches the visibility gate, the scoping of a cache key, ETag freshness, or a secret in a logged path; once on S2's ADR before Q3; and whenever S5's differential test reports a mismatch.
+The advisor (lead tier) is consulted, before any fix, on a finding that touches the visibility gate, the scoping of a cache key, ETag freshness, or a secret in a logged path; once on S2's ADR before Q3; and whenever S2C's or S5's differential test reports a mismatch.
 
 ## 1. Goal and baseline
 
@@ -72,64 +74,62 @@ Baseline, read by the owner on 2026-12-02 from the Cloudflare dashboard (quoted 
 | Item | November cycle (Oct 29 to Nov 28) | Now |
 | --- | --- | --- |
 | Total | $274.44 | |
-| Workers CPU | $156.76, 7.87B CPU ms | data-file 302: median 23 to 28 ms, P90 164 ms, P99 578 ms; memory median 62 MB (nemar-api Metrics, 24 h to 2026-12-02) |
-| Observability logs | $81.60, 155.6M events (about $60 of it on the 2026-11-24 spike of 53.5M data requests) | about 1.5 GB a day under volume pricing (50 GB per cycle included, then $0.25 per GB, since 2026-12-01) |
+| Workers CPU | $156.76, 7.87B CPU ms (about 103 ms per request on average, computed) | data-file 302: median 23 to 28 ms, P90 164 ms, P99 578 ms; memory median 62 MB (nemar-api Metrics, 24 h to 2026-12-02) |
+| Observability logs | $81.60, 155.6M events (about $60 of it on the 2026-11-24 spike of 53.5M data requests) | about 1.5 GB a day under volume pricing (50 GB per cycle included, then $0.25 per GB, since 2026-12-01); 20% sampling from 2026-12-02 (O0) |
 | Workers requests | $20.10 | 995k invocations in 24 h; 830k (83%) through the Chicago colo |
-| Workers AI | $14.14 | not in this plan |
+| Workers AI | $14.14 | #2638, section 2.4 |
 | Errors | | about 8k 503s an hour on nm000254 v1.0.0 (`plain object HEAD returned HTTP 403`) |
 
 Checked by the lead against Cloudflare's published prices (computed, not measured): $0.60 per million events past 20M gives 156M events; $0.30 per million requests past 10M gives about 77M requests; $0.02 per million CPU ms past 30M gives 7.87B ms. The three are consistent.
 
-Expected effect, computed: logs fall by roughly the sampling rate (S1R) times the share left after the logger lines go (S1); CPU per data-file request falls from a full manifest scan (20 ms wall for nm000254's 3.4 MB manifest, measured by the lead with `Server-Timing` on 2026-12-02; about 140 ms for nm000281's 43 MB under local workerd, ADR 0072) to one shard lookup; request count falls only if S4's decision and the owner's step O3 turn the bulk client away.
+Expected effect, computed: logs fall mostly by sampling (the invocation log, about 4.3 KB per kept request, dominates the bytes; the logger lines S1 removes are a small share); CPU per data-file request falls from a full manifest scan (20 ms wall for nm000254's 3.4 MB manifest, measured by the lead with `Server-Timing` on 2026-12-02; about 140 ms for nm000281's 43 MB under local workerd, ADR 0072) to a cached answer or one shard lookup; request count falls only if S4's decision and the owner's step O3 turn the bulk client away.
 
 ## 2. Steps
 
-Each step has one card in `cards/`, dispatched verbatim; the board's Steps table carries order, state and dependencies.
+Each step has one card in `cards/`, dispatched verbatim; the board's Steps table carries order (S1R first), state and dependencies.
 
 | ID | Goal (one sentence) | Gate (summary; the card has the literal commands) | Depends | Tier | Timebox | Base |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | Production stops writing the two logger lines and the per-request reject lines, and every 5xx on every host writes one unsampled Analytics Engine point carrying its ray id | entry-point test: a 503 writes exactly one point, a 302 none; logger-absent pin; three revert checks | none | worker | 4h | dev |
-| S1R | Production samples Workers Logs at the owner's Q1 rate; staging keeps 1 | TOML test pins both rates; revert check | Q1 answered | worker | 1h | dev |
-| S4 | The bulk client and its share are named, a decision is recommended, the nm000254 503s are explained, and exact owner steps exist for any WAF rule | findings draft with measured counts; manager verifies and posts on #2636 | none | worker-hard | 4h | none (read-only) |
-| S2 | An ADR, proposed, decides how a data-file request is answered without a scan and states the index's integrity rules (I1 to I10), with measured scan costs | ADR index test; every invariant ID present; advisor design review; Q3 | none | lead | 1d | dev |
-| L1 | The epic branch and phase issues exist and the S3 and S5 cards match the accepted ADR | `card` passes on S3 and S5; epic branch exists | S2 | lead | 2h | plan branch |
-| S3 | A module builds, stores and reads the path index, proven equal to `ResolvePathQuery`'s file answers, with no route change | differential tests over the corpus; build memory bound; bench thresholds | L1 | worker-hard | 1d | epic |
-| S5 | The file route answers file paths from the index and every response stays byte-identical | no existing test file modified; new route differential tests; freshness and gate tests | S3 | worker-hard | 1d | epic |
-| S6 | The epic merges into `dev` with full CI green, a seam review and the owner's approval | `gh pr checks` all green on the final head; Q4 | S5 | worker | 4h | dev |
-| S7 | Staging shows file requests answered from the index | read-only probes on data-test.nemar.org: 95% `desc="index"`, manifest p50 under 5 ms, p90 under 20 ms | S6 | worker | 2h | none (read-only) |
-| L2 | O3's card holds S4's exact owner steps, or O3 is dropped | `card` passes on O3, or O3 is `dropped` with a log line | S4 | lead | 1h | plan branch |
-| O0 | Optional, owner: set the Q1 rate in the dashboard now | the owner's dashboard reading | Q1 answered | owner | - | - |
-| O1 | Owner: release S1 and S1R | `/health` version on api.nemar.org equals the release | S1, S1R | owner | - | - |
-| O2 | Owner: read logs and errors after O1 | ingest per million requests at most one third of baseline; a 5xx findable by ray id | O1 | owner | - | - |
-| O3 | Owner: apply S4's WAF or rate-limit step, if any | the card's literal checks | L2 | owner | - | - |
-| O4 | Owner: release the path index | `/health` version | S7 | owner | - | - |
-| O5 | Owner: read CPU after O4 | median under 5 ms, P90 under 20 ms at comparable traffic | O4 | owner | - | - |
+| S1R | `wrangler-sccn.toml` samples production logs at 0.2 and staging at 1, so the next deploy keeps O0's 20% | TOML test pins both; revert check | none | worker | 1h | dev |
+| S1 | No request writes the two logger lines or a reject line | logger-absent pin; reject grep empty; revert check | none | worker | 2h | dev |
+| S1E | Every 5xx on every host and every failed queue, email or scheduled run writes one capped, unsampled Analytics Engine point with ray id and reason | entry-point tests (a) to (g), including the cap and the reason header never leaving; four revert checks | S1 | worker-hard | 1d | dev |
+| S4 | The bulk client and its share are named, a decision is recommended, the nm000254 503s are explained, S2's inputs are measured, and exact owner steps exist for any rule | findings with five sections, measured counts, no IP or credential | none | worker-hard | 4h | none (read-only) |
+| S8 | Workers AI call sites are listed and the owner has exact reads to attribute the spend | findings with four sections | none | worker | 2h | none (read-only) |
+| S2 | A proposed ADR decides the layers (per-path cache, index), keeps I1 to I16, and carries measured costs | ADR index test; I1 to I16 present; S2C outcome stated; advisor design review; Q3 | S4 | lead | 1d | dev |
+| L1 | The epic exists; S2C kept or dropped; S2C, S3, S5 and O4 match the ADR | `card` passes on the four; epic branch exists | S2 | lead | 2h | plan branch |
+| S2C | Repeated file requests in a data center are answered from a per-path Cache API entry, responses identical | no existing test edited; differential route tests; gate, freshness and `latest` tests | L1 | worker-hard | 1d | dev |
+| S3 | A module builds, stores and reads the path index, proven equal to `ResolvePathQuery`'s file answers | differential tests; build memory bound; build marker; bench thresholds | L1 | worker-hard | 1d | epic |
+| S5 | The file route answers file paths from the index; every response stays identical | no existing test edited; route differential tests; I11 and I13 tests | S3, S2C | worker-hard | 1d | epic |
+| S6 | The epic merges into `dev` with full CI green, a seam review and the owner's approval | `gh pr checks` green on the final head; Q4 | S5 | worker | 4h | dev |
+| S7 | Staging shows file requests answered from the index | 95% `desc="index"` on pass 2; median reads per index answer at most 2; no 5xx | S6 | worker | 2h | none (read-only) |
+| L2 | O3's card holds S4's exact owner steps, or O3 is dropped | `card` passes on O3, or the note drops it | S4 | lead | 1h | plan branch |
+| O0 | Owner: production sampling 20% in the dashboard | done 2026-12-02 | - | owner | - | - |
+| O1 | Owner: the next release, which must carry S1R | `wrangler-sccn.toml` on `dev` shows 0.2 before the release; `/health` version | S1R | owner | - | - |
+| O2 | Owner: read logs and errors after a release carrying S1 and S1E | ingest per million requests at most one third of baseline; a 5xx findable by ray id; R7 trigger | O1, S1, S1E | owner | - | - |
+| O3 | Owner: apply S4's rule, if any | the card's literal checks | L2 | owner | - | - |
+| O4 | Owner: release the path index | `/health` version; `desc="index"` on a repeat request | S7 | owner | - | - |
+| O5 | Owner: read CPU after O4 | billed CPU per request under 15 ms; the issue's median and P90 reported | O4 | owner | - | - |
+| O6 | Owner: read the Workers AI numbers S8 names | Q7 answered | S8 | owner | - | - |
 
 Owner steps carry Tier `worker` on the board (the skill has no owner tier) and are never dispatched: they start `blocked` and the manager moves each to `owner` when its dependencies are done.
 
-### 2.1 Logs (#2634): S1, S1R, O0, O1, O2
+### 2.1 Logs (#2634): S1R, S1, S1E, O0, O1, O2
 
-Why it is the first step: logs bill every day, and the change is small.
-
-- **The logger lines go everywhere.** Every data.nemar.org request is rewritten to `/data/...` and re-enters `api.fetch`, so it passes `accessLogger()` (`backend/src/index.ts`) and writes `<--` and `-->` lines beside the platform invocation log, which already records method, URL, status, wall and CPU time.
-  Zarr and MCP hosts bypass `api` and log only the invocation, which would explain why November averaged about 2.0 events per request rather than 3 (computed from the bill; not measured per host).
-  `redactSecretPaths` stays: the maintenance refusal line still prints a path.
-- **The three reject lines in `loadPublishedDataset` go.** They fire once per request for a bad, missing or private id; the invocation log records each 404.
-- **Failures stay findable without full logs.** Head sampling keeps or drops a whole invocation (Cloudflare's Workers Logs page: "All logs within the context of the request are collected"), and nothing keeps errors outside the sample.
-  So S1 adds one middleware, first on `app`, that writes one Analytics Engine point (dataset `nemar_api_errors`, `nemar_api_errors_dev` on staging) for every response at or above 500 and every uncaught exception, on every host, with the `cf-ray` value.
-  A failing request is then counted exactly and found by its ray id; its sampled log line, when kept, carries the detail.
+- **The rate is 0.2, the owner's choice (Q1), and it is already live from the dashboard (O0).** S1R writes it into `wrangler-sccn.toml` so the next deploy keeps it; until S1R is on `dev`, no release may ship (risk R0), and S1R is first in the dispatch order.
+  The lead had recommended 0.1 for headroom; the owner chose 0.2 for twice the sample. Both pass #2634's gate (two thirds less).
+- **The headroom question stays open (risk R7).** The two baseline numbers disagree: 1.5 GB a day over about 1M requests is about 1.5 KB per request, while a sampled invocation log's `eventSize` is 4,348 bytes. At 1.5 KB a 53.5M-request day at 0.2 ingests about 16 GB; at 4.3 KB, about 46 GB, nearly the whole cycle's allowance (computed).
+  O2 settles it: the manager computes the bytes billed per kept invocation from the owner's paired readings (one day's GB with that day's requests), projects a 53.5M-request day, and above 25 GB asks Q8.
+- **Considered, not chosen now: `invocation_logs = false` plus one compact line per request.** The invocation log dominates the bytes, so turning it off and printing a short line of our own (method, host, path, status, CPU, colo, ASN) would cut bytes far more than the logger removal does, at the cost of the platform's own request fields. The owner chose sampling at 0.2; Q8 offers this alternative if the R7 projection is bad.
+- **The logger lines go everywhere (S1).** Every data.nemar.org request is rewritten to `/data/...` and re-enters `api.fetch`, so it passes `accessLogger()` (`backend/src/index.ts`) and writes `<--` and `-->` lines beside the platform invocation log. Zarr and MCP hosts bypass `api` and log only the invocation, which would explain why November averaged about 2.0 events per request rather than 3 (computed from the bill; not measured per host). Under volume pricing these lines are a small share of the bytes, so S1 is hygiene, not the main saving. `redactSecretPaths` stays. The three reject lines in `loadPublishedDataset` go too.
+- **Failures stay countable without full logs (S1E).** Head sampling keeps or drops a whole invocation (Cloudflare's Workers Logs page: "All logs within the context of the request are collected"), and nothing keeps errors outside the sample.
+  So S1E adds one middleware, first on `app`, that writes one Analytics Engine point (dataset `nemar_api_errors`, `nemar_api_errors_dev` on staging) for every response at or above 500 on every host, and wraps the queue, email and scheduled handlers so a failure writes one too.
+  Each point carries the ray id and a bounded reason (`annex-head-403`, `maintenance`, `exception:<name>` and a few more), passed by an internal header the middleware always strips.
+  The index is the dataset id (else host and status), because Analytics Engine samples per index value and readers always weight by `_sample_interval`.
+  A per-isolate cap of 120 points a minute, with the suppressed count carried on the next point, bounds an incident like nm000254's (8k 503s an hour would otherwise be about 5.8M points a month against the account's 10M included) and maintenance mode, which answers every request with 503.
   A separate dataset keeps `nemar_access_metrics`' blob layout, which nemar-observability reads, untouched.
-- **The rate is the owner's (Q1).** Recommendation: 0.1.
-  Both 0.1 and 0.2 pass #2634's gate (two thirds less) on their own, and both keep current traffic inside the 50 GB allowance.
-  For diagnostics the two are alike: frequent events (the bulk client's shape, status mixes) are richly sampled at either rate, and rare events (one admin call, one cron run) are lost at either rate, while failures are recorded unsampled by S1.
-  So headroom decides: at about 1.5 KB ingested per request (1.5 GB a day over about 1M requests a day, computed), a 53.5M-request day like 2026-11-24 ingests about 8 GB at 0.1 and 16 GB at 0.2 (a third of the cycle's allowance in one day).
-  The rate is one line, reversible at the next release, and the owner can also set it from the dashboard at once (O0).
-- **Release path.** `main` takes only `dev` to `main` release pull requests (the last 15 merges into `main` were all releases, several a day), and a hotfix branched from `main` would need a hand version bump, which `AGENTS.md` forbids.
-  So the fast path is: S1 and S1R merge into `dev` as standalone pull requests (not through an epic), then the owner cuts the next release (O1).
-  That release carries everything else on `dev`, including the quick-wins loop's merges, so the owner's release review applies.
-  O0 cuts the bill before the release: production deploys only from `main`, so a dashboard rate holds until O1 deploys the same value from the file.
+- **Release path.** `main` takes only `dev` to `main` release pull requests, and a hotfix branched from `main` would need a hand version bump, which `AGENTS.md` forbids. S1R, S1 and S1E go into `dev` as standalone pull requests (not through an epic); the owner's next release (O1) must carry S1R; O2 waits for a release that carries S1 and S1E.
 
-### 2.2 The manifest path index (#2635): S2, L1, S3, S5, S6, S7, O4, O5
+### 2.2 The manifest path index (#2635): S2, L1, S2C, S3, S5, S6, S7, O4, O5
 
 **Why each file request rescans.** `fileOrIndexHandler` runs `queryManifest` with `ResolvePathQuery(rawPath)`, which streams the whole version manifest through the tokenizer (`manifest-scan.ts`) to answer one path, because the verdict must be `JSON.parse`'s (a document broken after the wanted entry is still malformed).
 The edge copy (ADR 0072) removes the S3 read inside its 60-second trust window but not the scan; the per-isolate answer memo removes the scan only for the same path on the same isolate, keyed `resolve:<path>`.
@@ -148,7 +148,13 @@ A client walking every file, or a download manager splitting each file into Rang
 - I7. Lookup treats keys as own data, so `__proto__` and other special names behave as `JSON.parse` builds them.
 - I8. Building never holds the manifest: memory stays bounded by a shard, not the document (#1502).
 - I9. The annex delivery rules are unchanged: an exact-size plain-object HEAD before a 302, chunk fallback only on a definitive 404, fail closed otherwise (ADR 0095); git-tracked files keep the broker path (ADR 0066).
-- I10. Every response the index answers is identical in status, headers and body to the scan's, except the `Server-Timing` manifest stage (`desc="index"`).
+- I10. Every response the index answers is identical in status, headers and body to the scan's, except `Server-Timing` (the manifest stage's `desc`, and an `index` stage counting cache reads).
+- I11. A header whose shard is missing, evicted or unparseable falls back to the scan, never to a 404.
+- I12. The lookup key comes from `normalizeBidsPath`, the same function `ResolvePathQuery` uses.
+- I13. Keys use the resolved, immutable version tag, never `latest`.
+- I14. The index stores manifest entries only: never a presigned URL, a HEAD outcome, or anything else that depends on the request or on S3's state.
+- I15. The ETag is encoded safely in every key (URL-encoded, quotes included).
+- I16. No edge cache holds the visibility gate's answer: the gate runs on every request.
 
 **Recommended design (S2 measures it and either accepts it or overturns it with numbers).**
 Lazily built, ETag-keyed, contiguous shards in the Workers Cache API:
@@ -162,11 +168,16 @@ Lazily built, ETag-keyed, contiguous shards in the Workers Cache API:
 4. Lookup: the edge copy's ETag under ADR 0072's rules (I3), then the header, a binary search of the first paths, one shard, and an exact own-key match (I7).
    The header and recent shards also go in the existing answer memo, inside its 4 MiB cap, so Range-split requests on one isolate do no cache reads.
 5. A hit answers `{ header, entry }` to the same code that a scan's `file` answer reaches today; a miss scans (and builds).
-   `Server-Timing` reports `desc="index"`.
+   `Server-Timing` reports `desc="index"` and an `index` stage with the cache reads the answer took.
+6. A build marker (`building.json`, fresh for 60 seconds) or a `waitUntil` build keeps concurrent misses in one data center from all building (design review item 6).
 
 Why this design: it is free per read (the Cache API, like the edge copy and the `manifest.json` response cache, ADR 0095); it needs no new binding, database or owner action; it holds one shard, not the manifest; and every failure mode is "scan as today".
 Costs it accepts: each data center builds its own copy once per ETag (Chicago carries most traffic), concurrent misses may build the same index twice (identical bytes, idempotent), and a manifest out of order never benefits (nm000254's 8,696 keys are strictly ascending, checked by the lead; nm000281's were seen ascending in three sampled ranges, `backend/test/helpers/large-manifest.ts`).
-The largest manifest (nm000281, 102,532 entries) makes about 200 shards; the 150,000-entry test manifest about 300; the build refuses past 600 shards to stay inside the subrequest limit.
+The largest manifest (nm000281, 102,532 entries) makes about 200 shards; the 150,000-entry test manifest about 300; the build refuses past 600 shards, a cap S2 checks against the documented subrequest limit that Cache API calls count against.
+
+**A per-path answer cache first, by a pre-registered rule (step S2C).** A Cache API entry keyed by dataset, resolved version, manifest ETag and path, holding only a `file` answer, removes Range-split repeats across every isolate of a data center in about half a day of work, under the same invariants.
+It does not help a client that touches each path once, which the index does.
+S2 decides from S4's numbers: S2C ships first, standalone into `dev`, when at least 30% of sampled data-file requests repeat a dataset, version and path requested in the previous 60 seconds; otherwise L1 drops it. The index proceeds unless the ADR shows the per-path cache alone brings the computed mean CPU per request under 15 ms.
 
 Alternatives S2 must weigh in "Alternatives considered":
 
@@ -177,7 +188,8 @@ Alternatives S2 must weigh in "Alternatives considered":
 - A whole-manifest memo per isolate (breaks I8 for the large manifests that cost the most).
 - Caching the plain-object HEAD per annex key for a short window (saves a subrequest, not CPU; an amendment to ADR 0095, so out of this ADR unless S2 argues it in).
 
-**Phases (epic-dev, after L1).** S3 builds the index module without touching a route; S5 wires it into the file route; S6 merges the epic into `dev` after the full CI run and a seam review; S7 measures on staging after the dev deploy; O4 releases; O5 reads production.
+**Order.** S2 waits for S4, whose sample gives requests per distinct path, the repeat share, the share of retries after a 503, and the traffic-weighted datasets whose manifests S2 checks for order.
+**Phases (epic-dev, after L1).** S2C, if kept, goes to `dev` beside the epic; S3 builds the index module without touching a route; S5 wires it into the file route; S6 merges the epic into `dev` after the full CI run and a seam review; S7 measures on staging after the dev deploy; O4 releases; O5 reads production.
 The epic branch is `feature/issue-2635-epic-path-index`: `.github/workflows/test.yml` runs pull-request CI only for bases matching `feature/issue-*-epic-*`, so another name would leave phase PRs with no checks.
 
 ### 2.3 The bulk client and the nm000254 503s (#2636): S4, L2, O3
@@ -192,15 +204,22 @@ What the lead verified on 2026-12-02 (22:12 UTC, read-only, named User-Agent):
 S4 is read-only: it sizes the client from a bounded `wrangler tail` and the owner's dashboard queries, probes nm000254 within a request budget, reads the code and the bucket-policy history, and recommends one of: leave it (after S5 each request costs one lookup), a per-IP rate-limit rule on data.nemar.org, or another step the owner chooses.
 Any WAF or rate-limit rule is an owner step (O3) with the exact expression, action, period and threshold; no worker touches Cloudflare.
 
+### 2.4 Workers AI (#2638): S8, O6, CP4
+
+The Worker calls Workers AI for search embeddings (`@cf/baai/bge-small-en-v1.5`, `services/dataset-search.ts`) and reranking (`@cf/baai/bge-reranker-base`, `services/search-rerank.ts`), and meters LLM use in the Analytics Engine dataset `nemar_llm_metrics` (`services/llm-metrics.ts`).
+S8 lists every call site, its trigger and frequency, and writes the exact reads; the owner runs them (O6, question Q7); the lead proposes a decision in the CP4 note (for example caching query embeddings), and any code change becomes a new card then.
+
 ## 3. Owner steps and the numbers the owner reads
 
 Workers cannot read billing or the dashboard; these readings are the plan's production gates.
-Before O0 or O1, the owner records the baseline: for the three full UTC days before the change, Billing > Billable usage, the observability logs line (GB ingested per day), and nemar-api > Metrics, requests per day.
+Baseline (O2): for the three full UTC days before 2026-12-02 (before O0), Billing > Billable usage, the observability logs line (GB ingested per day), paired with nemar-api > Metrics, requests per day.
+Read dates follow a literal rule (runbook, "Releases and read dates"): the deploy's UTC date plus 3 days, from 06:00 UTC.
 
 | Step | The owner reads | Passes when |
 | --- | --- | --- |
-| O2 | the same two numbers for the two full UTC days after the later of O0 and O1 took effect; the Analytics Engine query in `cards/O2.md` | GB per million requests is at most one third of the baseline's, and a 5xx from those days is found by its ray id in `nemar_api_errors` (or none occurred, recorded as such) |
-| O5 | nemar-api > Metrics for the 24 hours ending at least 24 hours after O4's deploy: CPU time median and P90, invocations, memory median, exceeded-CPU and exceeded-memory counts | CPU median under 5 ms and P90 under 20 ms, with invocations between 0.5 and 2 times the baseline's 995k |
+| O2 | the same pairs for the two full UTC days before the read date, after a release carrying S1 and S1E; Analytics Engine data points per day; whether an hourly cron's runs all appear (R1); the error query in `cards/O2.md` | GB per million requests at most one third of the baseline's, and a 5xx found by its ray id in `nemar_api_errors` (or none occurred); the R7 projection decides whether Q8 is asked |
+| O5 | Billing's Workers CPU ms and requests for the full UTC day before the read date; Metrics CPU median, P90, P99, invocations, memory, exceeded counts | billed CPU ms per request under 15 (November: about 103, computed), with invocations 0.5 to 2 times 995k; #2635 closes when its own median under 5 ms and P90 under 20 ms also hold |
+| O6 | S8's reads | informational: the CP4 decision on #2638 |
 | CP4 | the December cycle so far, per product | informational: the closing note on #2633 |
 
 The owner answers each reading through a board question; the manager records the numbers with `decide`.
@@ -208,24 +227,26 @@ A failed gate goes to the advisor (lead tier) with the numbers; the plan is not 
 
 ## 4. Owner questions
 
-Asked now (on the board):
+Answered on 2026-12-02 (recorded with `decide --by owner`, closed):
 
-- **Q1** (S1R, O0): the production head sampling rate. Options: 0.1 (Recommended) / 0.2 / keep 1.0. Default none.
-- **Q2** (CP4): Workers AI is in no sub-issue. Options: file a fourth sub-issue to measure and cut it (Recommended) / leave it out. Default none.
+- **Q1** production sampling rate: 0.2 (the lead had recommended 0.1).
+- **Q2** Workers AI: filed as #2638 and added (section 2.4).
 
-Asked later by the manager, text fixed in `runbook.md`:
+Asked later by the manager, text fixed in `runbook.md`, each with default none:
 
-- **Q3** (S2): accept the ADR as written, accept with named changes, or reject.
+- **Q3** (S2): accept the ADR, accept with named changes, or reject.
 - **Q4** (S6): approve the epic merge into `dev`.
-- **Q5, Q6** (O2, O5): the numbers read.
+- **Q5, Q6, Q7** (O2, O5, O6): the numbers read.
+- **Q8** (only if O2's R7 projection exceeds 25 GB): keep 0.2, lower the rate, or invocation logs off with a compact line.
 
 ## 5. Budget and capacity
 
 Slots: `claude-worker` up to 2 at once (the quick-wins loop runs up to 6 on the same machine), `claude-opus` 1 for lead steps.
-Per dispatched step: 1 implementer, 1 or 2 reviewers, 1 delta reviewer when round 1 was substantial, about 1 fix dispatch: 4 to 5 agents.
-Ten dispatched steps (S1, S1R, S2, S3, S4, S5, S6, S7, L1, L2), about 45 agents in all, over about five working days.
-Agents today: 20. Advisor consults: 4 for the whole plan.
-Critical path: S2 (1 day) to Q3 to L1 to S3 (1 day) to S5 (1 day) to S6 (full CI, about 80 minutes, plus Q4) to S7 to O4 to O5 (one day of readings): about six working days if the owner answers within a day.
+Per dispatched step: 1 implementer, 1 or 2 reviewers, 1 delta reviewer when round 1 was substantial, about 1 fix dispatch: 4 to 5 agents, each spending the daily budget.
+Thirteen dispatched steps (S1R, S1, S1E, S4, S8, S2, L1, S2C, S3, S5, S6, S7, L2), about 55 agents in all, over about six working days.
+Day 1 alone (S1R, S1, S1E, S4, S8 and their reviews) needs about 22 agents.
+**Proposed to the owner, not yet approved:** Agents today 30 (the board still holds 20 until the owner approves), Advisor consults 5 (the board holds 4).
+Critical path: S4 (4h) to S2 (1 day) to Q3 to L1 to S3 (1 day) to S5 (1 day) to S6 (full CI, about 80 minutes, plus Q4) to S7 to O4 to O5 (read on the third day): about seven working days if the owner answers within a day.
 
 ## 6. Collisions, checkpoints and risks
 
@@ -233,5 +254,41 @@ Critical path: S2 (1 day) to Q3 to L1 to S3 (1 day) to S5 (1 day) to S6 (full CI
 
 ## 7. Pack review
 
-Not yet run.
-Before the first tick, an executability reviewer (worker tier) and a design reviewer (lead tier) read this pack, each fresh; every finding gets a disposition in an appendix here, and `manager_board.py card` runs on every card.
+Run on 2026-12-02: a design review (lead tier, verdict "approve after changes") and an executability review (worker tier, verdict "runnable after fixes").
+`manager_board.py card` passes on every card and `check` on the board after the changes below.
+
+### Pack review dispositions
+
+Design review:
+
+| # | Finding | Disposition |
+| --- | --- | --- |
+| D1 | The invocation log dominates bytes; the saving is mostly sampling; consider `invocation_logs=false` plus a compact line | Accepted and applied: section 2.1 says so, records the alternative as considered, and Q8 offers it if R7's projection is bad. |
+| D2 | Headroom rests on R7 (1.5 vs 4.3 KB); add a paired reading and a trigger to revisit the rate | Accepted and applied: O2 pairs GB with requests per day; the manager projects a 53.5M-request day and asks Q8 above 25 GB (runbook, card O2, risk R7). |
+| D3 | AE points are sampled per index; index on dataset id; exclude or cap maintenance 503s; build the per-isolate per-minute cap with a suppressed count now | Accepted and applied in the new step S1E: index dataset id (else host and status), `SUM(_sample_interval)`, maintenance tagged and capped, 120 points a minute per isolate with the suppressed count in `doubles[1]`. |
+| D4 | Bounded reason enum; wrap scheduled, queue and email handlers | Accepted and applied in S1E: an enum carried by an internal header the middleware strips, and three handler wrappers. |
+| D5 | S2 should depend on S4 (requests per path, retry share) | Accepted and applied: S2 depends on S4; S4 measures the repeat share, retry share and traffic-weighted datasets. |
+| D6 | A per-path Cache API answer cache could ship early; add a build marker; check the subrequest limit behind the 600 cap | Accepted in part: step S2C, kept or dropped at L1 by a pre-registered rule (at least 30% repeats within 60 seconds); build marker in S3; S2 receipts include the subrequest limit. Not shipped with S1/S1R: those must not wait (R0), and S2C needs S4's numbers and the ADR. |
+| D7 | Invariants (a) to (f) | Accepted and applied: I11 to I16; (f), the traffic-weighted ascending share, is an S2 receipt over S4's top 30 datasets. |
+| D8 | Gates: S7 on index share and reads, not wall time; O5 on billed CPU per request; S2 measures the memo-hit floor; WAF skew | Accepted and applied: S7 and S5 (`index;desc="reads=N"`), O5 primary gate under 15 ms billed per request with the issue's median and P90 still required to close #2635, S2 receipt, O5 note. |
+| D9 | List other Workers still logging at rate 1 at CP4; Workers AI via `nemar_llm_metrics` | Accepted and applied: CP4 item; S8 and O6. |
+| D10 | Ship the per-path cache with S1/S1R | Rejected as stated: S1R must reach the very next release with nothing to wait on (R0); S2C ships in the release after, if kept. |
+
+Executability review:
+
+| # | Finding | Disposition |
+| --- | --- | --- |
+| E1 | L1 and L2 `git status` gates race with the manager's board edits in the shared worktree | Accepted and applied: status scoped to cards, notes, queue and risks; leads stage paths by name; the manager commits before dispatching a lead and runs no git there while L1 or L2 is active. |
+| E2 | S6 `worktree add -b` fails because L1 created the epic worktree | Accepted and applied: S6 uses the existing worktree; L1 creates no phase branches; the manager creates phase branches at dispatch. |
+| E3 | O2 and O5 have no date mechanics; no O0 handler | Accepted and applied: runbook "Releases and read dates" (deploy date plus 3 days, 06:00 UTC); O0 handler (done now). |
+| E4 | Dropped dependencies never satisfy | Accepted and applied: runbook "A step is dropped" rewrites dependents' Depends. |
+| E5 | S2 hard-codes 0150 | Accepted and applied: S2 finds its ADR with the added-file diff; S2C, S3, S5 and O4 take the number from L1. |
+| E6 | "Findings the lead accepts" is not mechanical | Accepted and applied: every advisor finding but `note` goes to the S2 worker; contested ones are listed in Q3. |
+| E7 | S6 merge strategy; plan and runbook disagree on "accept with changes" | Accepted and applied: `--merge` for S6; both documents allow merge after the named changes. |
+| E8 | The stop check is not literal | Accepted and applied: `grep -q '^### Pack review dispositions'` in the runbook's first tick. |
+| E9 | Spend per reviewer and fix dispatch; 20 a day runs out on day 1 | Accepted: the runbook spends for every agent; 30 a day and 5 advisors are proposed to the owner (section 5), not applied. |
+| E10 | Review comments and reruns are not in the authorized list | Accepted and applied: section 0. |
+| E11 | S7's version check can never match; no dataset listing command | Accepted and applied: compare with the first bump after S6's merge (or a later `-devN`); `?format=json` catalog listing. |
+| E12 | Nits: `ls -A` on a missing directory, a mid-run report, `$HOME/.cache` against `.tmp-cfcost/`, a literal no-token check, commit message length, the other loop's merges against Auto Bump Dev | Accepted and applied: `test ! -e`, "stop and end your run", `.tmp-cfcost/` in S4's worktree, a credential grep for S4, S7, S8, messages under 50 characters, and a check that Auto Bump Dev's last run is `completed` before any merge into `dev`. |
+
+Owner messages folded in at the same time: Q1 = 0.2, Q2 = #2638, O0 done; S1R moved first, S1 split into S1 and S1E, O1 depends only on S1R.
