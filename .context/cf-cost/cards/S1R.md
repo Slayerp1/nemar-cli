@@ -1,10 +1,10 @@
-# Card S1R: Sample production Workers Logs at the owner's rate
+# Card S1R: Sample production Workers Logs at 0.2
 
 Status: ready
 Tier: worker
 Timebox: S, 1 hour; escalate at 2 hours
 Needs: none
-Depends: question Q1 answered (the board holds S1R in `owner` until then)
+Depends: none (question Q1 answered 0.2 by the owner on 2026-12-02)
 Issues: #2634 (part of #2633)
 Base: dev
 Branch: fix/issue-2634-log-sampling
@@ -13,7 +13,7 @@ Plan: /Users/yahya/Documents/git/nemar/nemar-cli-worktrees/cf-cost/.context/cf-c
 
 ## Goal
 
-The production Worker keeps Workers Logs for the fraction of invocations the owner chose in question Q1, staging keeps every invocation, and a test pins both.
+`backend/wrangler-sccn.toml` sets production Workers Logs sampling to 0.2 and staging to 1, and a test pins both, so the next production deploy keeps the 20% the owner set in the dashboard instead of resetting it to 100%.
 
 ## Context
 
@@ -24,11 +24,9 @@ Read first:
 - `backend/test/compute-buckets-config.test.ts`: the precedent for reading this file with `Bun.TOML.parse`.
 
 Facts: the comment's premise ("low QPS ... under the 200k events/day" cap) is wrong now: data.nemar.org serves 1M to 9M requests a day (53.5M on 2026-11-24); November wrote 155.6M log events ($81.60); since 2026-12-01 logs bill by volume (50 GB a cycle included, then $0.25 per GB, plus storage).
+The owner set production sampling to 20% in the dashboard on 2026-12-02 (step O0); `wrangler deploy` writes this file's value over it, so this change must be on `dev` before any release.
 Sampling is per invocation: a kept request keeps all its lines, a dropped one keeps none.
-Step S1 records every 5xx unsampled in the Analytics Engine dataset `nemar_api_errors`; S1 may or may not be merged when this card runs.
-`wrangler deploy` writes this file's value over any rate set in the dashboard (the owner may set it there first, step O0).
-
-The rate is the manager's live fact "Q1 rate", a decimal between 0 and 1, recorded by the owner.
+Step S1E records failures unsampled in the Analytics Engine dataset `nemar_api_errors`; it may land after this card.
 
 ## Scope
 
@@ -40,18 +38,18 @@ The rate is the manager's live fact "Q1 rate", a decimal between 0 and 1, record
 
 Settled:
 
-1. Top-level `head_sampling_rate` is the Q1 rate, written as a decimal (for example `0.1`).
+1. Top-level `head_sampling_rate = 0.2`.
 2. `[env.dev.observability]` keeps `head_sampling_rate = 1`; `enabled = true` and `invocation_logs = true` stay in both blocks.
-3. The comment above `[observability]` is replaced. It says: the volume measured on 2026-12-02 (the facts above, with the date); the rate, chosen by the owner on the date Q1 was answered, and that sampling is per invocation; that every 5xx is recorded unsampled in `nemar_api_errors` (#2634, step S1); that `wrangler deploy` overwrites a dashboard setting with this value; that staging keeps 1 so a deliberate test there is always logged; and that changing the rate is a reviewed one-line change that this test pins.
-4. The test parses the file with `Bun.TOML.parse` and asserts: the top-level `observability.head_sampling_rate` equals the Q1 rate; `env.dev.observability.head_sampling_rate` equals 1; `observability.enabled`, `observability.logs.enabled`, `observability.logs.invocation_logs` and their `env.dev` twins are true. Its header names #2634 and says the value is the owner's.
+3. The comment above `[observability]` is replaced. It says: the volume measured on 2026-12-02 (the facts above, with the date); 0.2 was chosen by the owner on 2026-12-02 (#2634, question Q1), and sampling is per invocation; failures are recorded unsampled in `nemar_api_errors` (#2634, step S1E); `wrangler deploy` overwrites a dashboard setting with this value; staging keeps 1 so a deliberate test there is always logged; and the rate changes only in a reviewed change that edits this test.
+4. The test parses the file with `Bun.TOML.parse` and asserts: the top-level `observability.head_sampling_rate` is 0.2; `env.dev.observability.head_sampling_rate` is 1; `observability.enabled`, `observability.logs.enabled`, `observability.logs.invocation_logs` and their `env.dev` twins are true. Its header names #2634 and says the value is the owner's.
 
 The implementer may choose: the test's names and layout.
 
 ## Acceptance
 
 - `bun test backend/test/observability-sampling.test.ts` passes.
-- `git diff origin/dev -- backend/wrangler-sccn.toml` shows only the `[observability]` comment and the one value (plus, if S1 merged first, nothing of S1's).
-- Revert check: set the top-level value back to `1`; the test fails; restore.
+- `git diff origin/dev -- backend/wrangler-sccn.toml` shows only the `[observability]` comment and the one value.
+- Revert check: set the top-level value back to `1`; the test fails; restore and confirm `git status --porcelain` is clean.
 - `bun test backend/test/compute-buckets-config.test.ts backend/test/compute-switches-flag.test.ts` passes unchanged.
 
 ## Gates
@@ -65,7 +63,6 @@ From the worktree root:
 
 ## Stop conditions
 
-- The live facts carry no Q1 rate, or a value outside 0 to 1: stop at once and report.
 - Another table in `wrangler-sccn.toml` sets an observability value that would override this one.
 - A gate fails twice for a reason that is not mechanical.
 
