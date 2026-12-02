@@ -19,8 +19,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Manager id | mba-claude-opus-cfcost |
 | State | running |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T15:06-08:00 |
-| Next tick | 2026-12-02T15:36-08:00 |
+| Last tick | 2026-12-02T15:07-08:00 |
+| Next tick | 2026-12-02T15:37-08:00 |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 30 | 2 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 30 | 9 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 5 | 0 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -60,10 +60,10 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | ID | Title | Wave | Tier | Needs | Slot | State | Depends | PR | Review | Started | Timebox | Next |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | active | - | - |  | 2026-12-02T15:07-08:00 | 1h | dispatch first: guards O0's dashboard rate |
-| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | active | - | - |  | 2026-12-02T15:07-08:00 | 2h | - |
+| S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | done | - | 2639 | r1 code+tests 3 fixed 1 rejected | 2026-12-02T15:07-08:00 | 1h | merged b76e2ac8 |
+| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | review | - | 2640 |  | 2026-12-02T15:07-08:00 | 2h | r1 fixes; lead scope ruling pending |
 | S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | - | todo | S1 | - |  | - | 1d | - |
-| S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | - | todo | - | - |  | - | 4h | dispatch first |
+| S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | claude-worker | active | - | - |  | 2026-12-02T15:30-08:00 | 4h | dispatch first |
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | - | todo | - | - |  | - | 2h | - |
 | S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | - | todo | S4 | - |  | - | 1d | after S4; advisor review, then Q3 |
 | L1 | [Lead CP1: open the epic, fit S3 and S5 to the ADR](cards/L1.md) | - | lead | - | - | todo | S2 | - |  | - | 2h | after Q3 accept and S2 merged |
@@ -74,7 +74,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | todo | S6 | - |  | - | 2h | after the dev deploy |
 | L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | lead | - | - | todo | S4 | - |  | - | 1h | - |
 | O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | done | - | - |  | - | - | done 2026-12-02 (dashboard 20%) |
-| O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | blocked | S1R | - |  | - | - | owner when S1R done; no release before |
+| O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | owner | S1R | - |  | - | - | owner: cut the next release (carries everything on dev since the last release) |
 | O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
 | O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | blocked | L2 | - |  | - | - | owner when L2 done, or dropped |
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
@@ -97,5 +97,6 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Agent | Role | Slot | Model | Step | Started | State |
 |---|---|---|---|---|---|---|
-| a101c4529ffd81185 | impl-S1R | claude-worker | Sonnet xhigh | S1R | 2026-12-02T15:07-08:00 | running |
+| a101c4529ffd81185 | impl-S1R | claude-worker | Sonnet xhigh | S1R | 2026-12-02T15:07-08:00 | closed |
 | aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | running |
+| a5e242f9fd50cb562 | impl-S4 | claude-worker | Opus xhigh | S4 | 2026-12-02T15:30-08:00 | running |

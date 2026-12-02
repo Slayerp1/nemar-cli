@@ -20,6 +20,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:06-08:00 | Owner approved the plan pack (PR 2637 at its current head) and the budget: Agents today 30, Advisor consults 5 | owner |  |
 | 2026-12-02T15:11-08:00 | S1 scope widened to backend/test/helpers/compute-routes-app.ts (drop accessLog option) and compute-webhook.test.ts logs test (keep the secret check, require at least one captured line); Biome gate in every card must run from the repository root (from backend/ it checks 0 files) | lead |  |
 | 2026-12-02T15:28-08:00 | S1 review round 1 (PR #2640): accept A (mail-unsubscribe logs test control via maintenance refusal), B (ADR 0118 amendment 2026-12-02), C (delete the private-site logger test, reword two comments), D (mail-links comment); reject E (dated analysis docs; the ADR amendment is the verdict). Scope widened in cards/S1.md | lead |  |
+| 2026-12-02T15:30-08:00 | S1R on dev: a release is now safe for the sampling rate | manager |  |
 
 ## Log
 
@@ -33,3 +34,6 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:15-08:00 | PR 2639 r1: code lens 1 important + 3 suggestions, tests lens 1 suggestion (same as code #2); accepted 1,2,3, rejected 4 (AGENTS.md out of card scope; test+comment pin the rate); fix round sent to impl-S1R |
 | 2026-12-02T15:19-08:00 | S1 reported PR 2640 (head d0882cd0): verified head/base, scope (widened card), gates (access-log 8 pass, reject grep empty); r1 panel code+tests dispatched |
 | 2026-12-02T15:27-08:00 | PR 2640 r1: code ready-with-fixes (7), tests not-ready (mail-unsubscribe logs test fails on head, out of scope); out-of-scope items A-E escalated to lead for a scope ruling; in-scope fixes held to send with the ruling |
+| 2026-12-02T15:29-08:00 | Lead ruled S1 r1 (754a8eb2, e1206847): A-D in PR with scope widened, E rejected; r1 fix round sent to impl-S1 with 3 in-scope fixes |
+| 2026-12-02T15:30-08:00 | merged PR 2639 (S1R) as b76e2ac8 after r1 and 21/21 checks; O1 moved to owner |
+| 2026-12-02T15:30-08:00 | dispatched S4 (read-only) to claude-worker as Opus xhigh; S1R notification sent to owner |
