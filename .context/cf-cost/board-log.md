@@ -21,6 +21,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:11-08:00 | S1 scope widened to backend/test/helpers/compute-routes-app.ts (drop accessLog option) and compute-webhook.test.ts logs test (keep the secret check, require at least one captured line); Biome gate in every card must run from the repository root (from backend/ it checks 0 files) | lead |  |
 | 2026-12-02T15:28-08:00 | S1 review round 1 (PR #2640): accept A (mail-unsubscribe logs test control via maintenance refusal), B (ADR 0118 amendment 2026-12-02), C (delete the private-site logger test, reword two comments), D (mail-links comment); reject E (dated analysis docs; the ADR amendment is the verdict). Scope widened in cards/S1.md | lead |  |
 | 2026-12-02T15:30-08:00 | S1R on dev: a release is now safe for the sampling rate | manager |  |
+| 2026-12-02T15:39-08:00 | S1 review round 2 (PR #2640): accept the mail.ts comment fix in this PR (comment only; it names redactSecretPaths and its two callers); scope widened in cards/S1.md | lead |  |
 
 ## Log
 
@@ -37,3 +38,5 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:29-08:00 | Lead ruled S1 r1 (754a8eb2, e1206847): A-D in PR with scope widened, E rejected; r1 fix round sent to impl-S1 with 3 in-scope fixes |
 | 2026-12-02T15:30-08:00 | merged PR 2639 (S1R) as b76e2ac8 after r1 and 21/21 checks; O1 moved to owner |
 | 2026-12-02T15:30-08:00 | dispatched S4 (read-only) to claude-worker as Opus xhigh; S1R notification sent to owner |
+| 2026-12-02T15:35-08:00 | S1 r1 fixes at 733468cf verified (64 pass in access-log + mail-unsubscribe); r2 delta review dispatched; filed #2651 (redactSecretPaths case-sensitive, pre-existing, out of PR) |
+| 2026-12-02T15:38-08:00 | tick 15:38: S1 r2 delta review running, S4 active, O1 with owner, S8 waits for a slot; B11/B12 outline |
