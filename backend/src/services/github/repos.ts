@@ -43,6 +43,15 @@ export type GitHubUserLookup =
   | { status: "unavailable"; detail: string };
 
 /**
+ * What a GitHub login may be made of: 1-39 letters, digits and hyphens. This is
+ * the guard in front of every request that puts a handle in a URL path. It is
+ * deliberately looser than `GITHUB_HANDLE_RE`, which also refuses a leading,
+ * trailing or doubled hyphen but gates new writes only: a handle stored before
+ * that rule must still resolve, and a hyphen is not what makes a path unsafe.
+ */
+export const GITHUB_LOGIN_CHARS_RE = /^[A-Za-z0-9-]{1,39}$/;
+
+/**
  * Look up a GitHub account. Never throws: a transport failure is reported as
  * `unavailable`, which is what it is.
  *
@@ -55,9 +64,13 @@ export async function validateGitHubUsername(
   username: string,
   pat: string,
 ): Promise<GitHubUserLookup> {
+  // Validate the handle before it becomes part of a URL path: anything that
+  // cannot be a GitHub login is not_found, and nothing is sent.
+  if (!GITHUB_LOGIN_CHARS_RE.test(username)) return { status: "not_found" };
+
   let response: Response;
   try {
-    response = await fetch(`${GITHUB_API()}/users/${username}`, {
+    response = await fetch(`${GITHUB_API()}/users/${encodeURIComponent(username)}`, {
       headers: {
         Authorization: `Bearer ${pat}`,
         Accept: "application/vnd.github.v3+json",
