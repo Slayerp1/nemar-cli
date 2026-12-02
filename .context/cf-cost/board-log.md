@@ -17,6 +17,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T14:49-08:00 | Production head sampling rate 0.2 (owner chose 0.2 over the 0.1 recommendation) | owner |  |
 | 2026-12-02T14:49-08:00 | Workers AI is in scope as #2638: a read-only attribution step (S8, nemar_llm_metrics and call sites), the owner's reading (O6), then a decision at CP4 | owner |  |
 | 2026-12-02T14:50-08:00 | O0 done 2026-12-02: production nemar-api Logs sampling set to 20% in the dashboard (Settings > Observability > Sampling), verified persisted; api and data hosts answer 200. The next production deploy without S1R resets it to 100% | owner |  |
+| 2026-12-02T15:06-08:00 | Owner approved the plan pack (PR 2637 at its current head) and the budget: Agents today 30, Advisor consults 5 | owner |  |
 
 ## Log
 
