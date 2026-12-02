@@ -19,8 +19,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Manager id | mba-claude-opus-cfcost |
 | State | running |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T15:07-08:00 |
-| Next tick | 2026-12-02T15:37-08:00 |
+| Last tick | 2026-12-02T15:38-08:00 |
+| Next tick | 2026-12-02T16:08-08:00 |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 30 | 9 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 30 | 11 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 5 | 0 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -61,9 +61,9 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | ID | Title | Wave | Tier | Needs | Slot | State | Depends | PR | Review | Started | Timebox | Next |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | done | - | 2639 | r1 code+tests 3 fixed 1 rejected | 2026-12-02T15:07-08:00 | 1h | merged b76e2ac8 |
-| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | review | - | 2640 |  | 2026-12-02T15:07-08:00 | 2h | r1 fixes; lead scope ruling pending |
+| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | review | - | 2640 | r1 code+tests 8 fixed 1 rejected 1 filed (#2651); r2 delta 3 fixed | 2026-12-02T15:07-08:00 | 2h | final fixes, then CI |
 | S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | - | todo | S1 | - |  | - | 1d | - |
-| S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | claude-worker | active | - | - |  | 2026-12-02T15:30-08:00 | 4h | dispatch first |
+| S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T15:30-08:00 | 4h | findings posted on 2636; stop condition: multi-dataset 503s |
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | - | todo | - | - |  | - | 2h | - |
 | S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | - | todo | S4 | - |  | - | 1d | after S4; advisor review, then Q3 |
 | L1 | [Lead CP1: open the epic, fit S3 and S5 to the ADR](cards/L1.md) | - | lead | - | - | todo | S2 | - |  | - | 2h | after Q3 accept and S2 merged |
@@ -99,4 +99,4 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 |---|---|---|---|---|---|---|
 | a101c4529ffd81185 | impl-S1R | claude-worker | Sonnet xhigh | S1R | 2026-12-02T15:07-08:00 | closed |
 | aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | running |
-| a5e242f9fd50cb562 | impl-S4 | claude-worker | Opus xhigh | S4 | 2026-12-02T15:30-08:00 | running |
+| a5e242f9fd50cb562 | impl-S4 | claude-worker | Opus xhigh | S4 | 2026-12-02T15:30-08:00 | closed |

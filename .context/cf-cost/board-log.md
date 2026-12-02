@@ -22,6 +22,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:28-08:00 | S1 review round 1 (PR #2640): accept A (mail-unsubscribe logs test control via maintenance refusal), B (ADR 0118 amendment 2026-12-02), C (delete the private-site logger test, reword two comments), D (mail-links comment); reject E (dated analysis docs; the ADR amendment is the verdict). Scope widened in cards/S1.md | lead |  |
 | 2026-12-02T15:30-08:00 | S1R on dev: a release is now safe for the sampling rate | manager |  |
 | 2026-12-02T15:39-08:00 | S1 review round 2 (PR #2640): accept the mail.ts comment fix in this PR (comment only; it names redactSecretPaths and its two callers); scope widened in cards/S1.md | lead |  |
+| 2026-12-02T15:41-08:00 | S4 stop condition: signed S3 HEAD 403 -> 503 on nm000254 (63/101 probes), on003825, on004587, on006923, on005810; objects exist (anonymous HEAD 200); production main 9db9fdda (0.10.67) lacks 0319bf5b; owner notified; L2 decides the issue | manager |  |
 
 ## Log
 
@@ -40,3 +41,5 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:30-08:00 | dispatched S4 (read-only) to claude-worker as Opus xhigh; S1R notification sent to owner |
 | 2026-12-02T15:35-08:00 | S1 r1 fixes at 733468cf verified (64 pass in access-log + mail-unsubscribe); r2 delta review dispatched; filed #2651 (redactSecretPaths case-sensitive, pre-existing, out of PR) |
 | 2026-12-02T15:38-08:00 | tick 15:38: S1 r2 delta review running, S4 active, O1 with owner, S8 waits for a slot; B11/B12 outline |
+| 2026-12-02T15:39-08:00 | S1 r2 delta: ready-with-fixes; lead widened scope to mail.ts comment (82ce72c5); final fix round sent (3 items), no further review |
+| 2026-12-02T15:41-08:00 | S4 done: evidence verified (5 sections, no IP, no credential); posted on 2636; repeat share within 60 s 73.9% (feeds S2/S2C); bulk client now ASN 45102 SIN 46% of data requests; L2 and S2 ready |
