@@ -1,0 +1,32 @@
+# Queue and collisions
+
+Slots, not waves: a step starts when its dependencies are `done` and a fitting slot is free.
+`claude-worker` (max 2) takes S1, S1R, S4, S3, S5, S6 and S7; `claude-opus` (max 1) takes S2, L1 and L2.
+The board's Steps order is the priority order: S1, S1R, S4, S2 first, so the logs fix and the investigation start at once and the ADR runs beside them in the lead slot.
+
+## Collisions inside this plan
+
+Every "after" rule is a `Depends` on the board.
+
+| Pair | Shared | Rule |
+| --- | --- | --- |
+| S1, S1R | `backend/wrangler-sccn.toml` (S1 adds two `analytics_engine_datasets` tables; S1R edits only the `[observability]` block) | may run together; the second to merge merges `origin/dev` in and reruns its gates |
+| S1, S5 | `backend/src/routes/data.ts` (S1 edits only `loadPublishedDataset`; S5 edits `queryManifest` and `fileOrIndexHandler`) | S5 is on the epic branch; the epic merges `origin/dev` in at S6 and reruns the targeted gates |
+| S3, S5 | `backend/src/services/manifest-source.ts`, the new index module | S5 after S3 |
+| S2, L1 | the ADR and the S3 and S5 cards | L1 after S2 |
+
+## Collisions with the quick-wins loop (`quick-wins-2026-12`, read only)
+
+Its board: `/Users/yahya/Documents/git/nemar/nemar-cli-worktrees/quick-wins-loop/.context/plans/quick-wins-2026-12/board.md`.
+Checked on 2026-12-02 against its cards and its open pull requests #2630, #2628, #2610 and #2631: they overlap this plan only in `test/unit-pure-timings.json` (#2630, #2610, #2631) and the ADR index `.context/decisions/README.md` (#2631, ADR 0149); both rules are below.
+
+| Their step | Shared | Rule |
+| --- | --- | --- |
+| D9c, D9b | `backend/src/middleware/rateLimit.ts` | this plan never edits it (S1's Scope excludes it); a needed change becomes a patch note for their manager |
+| E9 | `backend/src/services/manifest.ts` | S3 and S5 never edit it; if a phase needs it, it waits for E9 `done`, and the epic merges `origin/dev` first |
+| D22b | `backend/src/services/manifest-coverage.ts`, `page-bundle.ts` | no overlap expected; a worker that needs either stops |
+| B11, B12 | files across the whole tree (Biome safe fixes; test type fixes) | this plan dispatches nothing while either is `active` or `review` (runbook, cross-loop check); after either merges, open PRs of this plan merge `origin/dev` and rerun gates |
+| any new unit-pure test file, in either loop | `test/unit-pure-timings.json` | on a conflict keep both entries in sorted order |
+| X1 (#2631, ADR 0149), draft #1641 (ADR number not yet taken) | the next ADR number and `.context/decisions/README.md` | S2 takes the next number above the highest on `origin/dev` and in open pull requests when it opens its PR (0150 on 2026-12-02), and rechecks before its final push; `test/adr-index.unit.test.ts` enforces agreement |
+
+Two steps not listed here that turn out to share a file: the second to merge takes `origin/dev` in and reruns its gates; the manager logs the pair so the lead adds it here at the next checkpoint.

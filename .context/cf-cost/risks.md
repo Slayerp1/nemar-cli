@@ -1,0 +1,17 @@
+# Risks
+
+Each risk is registered before any result: what is observed, when it is read, what happens if it reads bad, and who decides.
+
+| ID | Risk | Observation | Read by | If bad | Decides |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Head sampling also drops cron and queue invocations' logs (Cloudflare's Workers Logs page speaks only of requests and does not say) | in the owner's O2 reading: whether every run of one hourly cron (any of its log lines) appears in Workers Logs for the two days | O2 | the owner chooses: raise the rate, or the lead cards a step that writes each cron run's summary to D1 or Analytics Engine | owner |
+| R2 | The error dataset grows with an incident (8k 503s an hour is about 5.8M points a month; Analytics Engine includes 10M a month for the account, then $0.25 per million, shared with the access metrics) | the owner's Billing reading of Analytics Engine data points at O2 and CP4 | O2, CP4 | the lead cards a per-isolate cap per minute on error points | lead |
+| R3 | The index is built many times (concurrent misses, Cache API evictions in a busy colo), so CPU falls less than expected | S7's share of `desc="index"` on the second pass; O5's P90 | S7, O5 | the lead weighs a build lock or the D1 alternative (ADR amendment) | lead, owner for a new database |
+| R4 | An index answer differs from the scan's for some manifest shape | S3's and S5's differential tests; any staging mismatch | every S3 and S5 report | stop the step; advisor; the ADR's rule is narrowed so that shape scans | lead |
+| R5 | Cache API puts count against the subrequest limit for the largest manifests | S3's shard count for the 150,000-entry manifest; the 600-shard refusal | S3 | larger shards, or the build moves to a queue consumer (ADR amendment) | lead |
+| R6 | The fast release (O1) carries everything else on `dev`, including the quick-wins loop's merges | the commit list of the release PR | O1 | the owner's release review; O0 cuts the log bill without a release meanwhile | owner |
+| R7 | The baseline numbers disagree: 1.5 GB a day over about 1M requests is about 1.5 KB per request, while the sampled invocation log's `eventSize` is 4,348 bytes | the owner's baseline and O2 readings from the same Billing line | O2 | none: the gate is a ratio of the same line; the closing note states which number billing used | owner |
+| R8 | The bulk client is a legitimate researcher, and a block or rule cuts off their download | S4's findings: user agent, pattern, datasets, whether requests succeed | S4, L2 | prefer a per-IP rate limit sized above a real downloader (the Worker's own `data-ip` bucket allows 100,000 a minute) over an ASN block; the owner decides | owner |
+| R9 | The nm000254 503s are intermittent and do not reproduce for S4 (the issue's example answered 302 on 2026-12-02) | S4's bounded probes; after S1 ships, `nemar_api_errors` counts by dataset | S4, O2 | S4 files an issue with the hypotheses and the query that will catch the next occurrence | lead |
+| R10 | The two loops collide on files or on `dev`'s deploy queue | a pull request goes CONFLICTING; a deploy queues behind another | every tick | `queue.md` rules; merge the base in; space merges 10 minutes apart | manager |
+| R11 | A worker reaches production or staging beyond its card's read-only allowance | any command in a report that writes to Cloudflare, S3, D1 or GitHub outside the card | every report | stop the worker, tell the owner at once | owner |
