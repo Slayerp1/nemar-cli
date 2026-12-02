@@ -19,6 +19,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T14:50-08:00 | O0 done 2026-12-02: production nemar-api Logs sampling set to 20% in the dashboard (Settings > Observability > Sampling), verified persisted; api and data hosts answer 200. The next production deploy without S1R resets it to 100% | owner |  |
 | 2026-12-02T15:06-08:00 | Owner approved the plan pack (PR 2637 at its current head) and the budget: Agents today 30, Advisor consults 5 | owner |  |
 | 2026-12-02T15:11-08:00 | S1 scope widened to backend/test/helpers/compute-routes-app.ts (drop accessLog option) and compute-webhook.test.ts logs test (keep the secret check, require at least one captured line); Biome gate in every card must run from the repository root (from backend/ it checks 0 files) | lead |  |
+| 2026-12-02T15:28-08:00 | S1 review round 1 (PR #2640): accept A (mail-unsubscribe logs test control via maintenance refusal), B (ADR 0118 amendment 2026-12-02), C (delete the private-site logger test, reword two comments), D (mail-links comment); reject E (dated analysis docs; the ADR amendment is the verdict). Scope widened in cards/S1.md | lead |  |
 
 ## Log
 
@@ -28,3 +29,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T14:57-08:00 | pack review dispositions applied (design D1-D10, executability E1-E12); S1 split into S1 and S1E; S2C, S8, O6 added; S1R first; budget 30/day and 5 advisors proposed, not applied |
 | 2026-12-02T15:07-08:00 | tick 1: reconcile clean (no PRs, no active steps); pack-review check passes; B11/B12 outline; dispatched S1R and S1 to claude-worker (Sonnet xhigh); S4, S8 wait for a worker slot; R0 notice sent to owner |
 | 2026-12-02T15:11-08:00 | S1R reported PR 2639 (head e0c61ec9): verified head/base, scope, gate 5 pass, revert check; review r1 panel code+tests dispatched. S1 stopped on stop condition (logger used by out-of-scope test helper and compute-webhook test); escalated to lead for a Scope ruling |
+| 2026-12-02T15:11-08:00 | Lead ruled on S1 (253bdf4f): Scope widened to compute-routes-app helper and compute-webhook logs test; Biome gate fixed in 8 cards; S1 worker resumed with the amended card |
+| 2026-12-02T15:15-08:00 | PR 2639 r1: code lens 1 important + 3 suggestions, tests lens 1 suggestion (same as code #2); accepted 1,2,3, rejected 4 (AGENTS.md out of card scope; test+comment pin the rate); fix round sent to impl-S1R |
+| 2026-12-02T15:19-08:00 | S1 reported PR 2640 (head d0882cd0): verified head/base, scope (widened card), gates (access-log 8 pass, reject grep empty); r1 panel code+tests dispatched |
+| 2026-12-02T15:27-08:00 | PR 2640 r1: code ready-with-fixes (7), tests not-ready (mail-unsubscribe logs test fails on head, out of scope); out-of-scope items A-E escalated to lead for a scope ruling; in-scope fixes held to send with the ruling |
