@@ -25,3 +25,4 @@ The manager reads the newest rows through `status`, never the whole file.
 |---|---|
 | 2026-12-02T14:38-08:00 | board initialized by the lead (plan pack written 2026-12-02); pack review pending before the first tick |
 | 2026-12-02T14:57-08:00 | pack review dispositions applied (design D1-D10, executability E1-E12); S1 split into S1 and S1E; S2C, S8, O6 added; S1R first; budget 30/day and 5 advisors proposed, not applied |
+| 2026-12-02T15:07-08:00 | tick 1: reconcile clean (no PRs, no active steps); pack-review check passes; B11/B12 outline; dispatched S1R and S1 to claude-worker (Sonnet xhigh); S4, S8 wait for a worker slot; R0 notice sent to owner |

@@ -16,11 +16,11 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Plan | /Users/yahya/Documents/git/nemar/nemar-cli-worktrees/cf-cost/.context/cf-cost/plan.md |
 | Repo | nemarOrg/nemar-cli |
 | Integration branch | dev |
-| Manager id | - |
-| State | paused |
+| Manager id | mba-claude-opus-cfcost |
+| State | running |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | - |
-| Next tick | - |
+| Last tick | 2026-12-02T15:06-08:00 |
+| Next tick | 2026-12-02T15:36-08:00 |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 30 | 0 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 30 | 2 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 5 | 0 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -60,8 +60,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | ID | Title | Wave | Tier | Needs | Slot | State | Depends | PR | Review | Started | Timebox | Next |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | - | todo | - | - |  | - | 1h | dispatch first: guards O0's dashboard rate |
-| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | - | todo | - | - |  | - | 2h | - |
+| S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | active | - | - |  | 2026-12-02T15:07-08:00 | 1h | dispatch first: guards O0's dashboard rate |
+| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | active | - | - |  | 2026-12-02T15:07-08:00 | 2h | - |
 | S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | - | todo | S1 | - |  | - | 1d | - |
 | S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | - | todo | - | - |  | - | 4h | dispatch first |
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | - | todo | - | - |  | - | 2h | - |
@@ -97,3 +97,5 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Agent | Role | Slot | Model | Step | Started | State |
 |---|---|---|---|---|---|---|
+| a101c4529ffd81185 | impl-S1R | claude-worker | Sonnet xhigh | S1R | 2026-12-02T15:07-08:00 | running |
+| aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | running |
