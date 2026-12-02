@@ -82,7 +82,7 @@ From the worktree root:
 
 - `bun run typecheck`
 - `bun run lint`
-- `git diff --name-only --diff-filter=d origin/dev...HEAD | grep -E '\.(ts|json)$' | xargs -r bunx biome check --no-errors-on-unmatched`
+- `cd "$(git rev-parse --show-toplevel)" && git diff --name-only --diff-filter=d origin/dev...HEAD | grep -E '\.(ts|json)$' | xargs -r bunx biome check --no-errors-on-unmatched` (git prints paths from the repository root, so run it there: from `backend/` Biome reports `Checked 0 files` and passes vacuously); when the diff holds a `.ts` or `.json` file, its output must report `Checked` with at least 1 file
 - `bun test test/ci-tier-routing.unit.test.ts`
 - Not run: the full suite, because it is the integration gate.
 

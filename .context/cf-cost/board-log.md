@@ -18,6 +18,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T14:49-08:00 | Workers AI is in scope as #2638: a read-only attribution step (S8, nemar_llm_metrics and call sites), the owner's reading (O6), then a decision at CP4 | owner |  |
 | 2026-12-02T14:50-08:00 | O0 done 2026-12-02: production nemar-api Logs sampling set to 20% in the dashboard (Settings > Observability > Sampling), verified persisted; api and data hosts answer 200. The next production deploy without S1R resets it to 100% | owner |  |
 | 2026-12-02T15:06-08:00 | Owner approved the plan pack (PR 2637 at its current head) and the budget: Agents today 30, Advisor consults 5 | owner |  |
+| 2026-12-02T15:11-08:00 | S1 scope widened to backend/test/helpers/compute-routes-app.ts (drop accessLog option) and compute-webhook.test.ts logs test (keep the secret check, require at least one captured line); Biome gate in every card must run from the repository root (from backend/ it checks 0 files) | lead |  |
 
 ## Log
 
@@ -26,3 +27,4 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T14:38-08:00 | board initialized by the lead (plan pack written 2026-12-02); pack review pending before the first tick |
 | 2026-12-02T14:57-08:00 | pack review dispositions applied (design D1-D10, executability E1-E12); S1 split into S1 and S1E; S2C, S8, O6 added; S1R first; budget 30/day and 5 advisors proposed, not applied |
 | 2026-12-02T15:07-08:00 | tick 1: reconcile clean (no PRs, no active steps); pack-review check passes; B11/B12 outline; dispatched S1R and S1 to claude-worker (Sonnet xhigh); S4, S8 wait for a worker slot; R0 notice sent to owner |
+| 2026-12-02T15:11-08:00 | S1R reported PR 2639 (head e0c61ec9): verified head/base, scope, gate 5 pass, revert check; review r1 panel code+tests dispatched. S1 stopped on stop condition (logger used by out-of-scope test helper and compute-webhook test); escalated to lead for a Scope ruling |
