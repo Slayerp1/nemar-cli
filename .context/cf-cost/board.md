@@ -60,29 +60,33 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | ID | Title | Wave | Tier | Needs | Slot | State | Depends | PR | Review | Started | Timebox | Next |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | [Drop logger lines, record 5xx unsampled (#2634)](cards/S1.md) | - | worker | - | - | todo | - | - |  | - | 4h | dispatch first |
-| S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | - | owner | - | - |  | - | 1h | waits Q1; then todo |
+| S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | - | todo | - | - |  | - | 1h | dispatch first: guards O0's dashboard rate |
+| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | - | todo | - | - |  | - | 2h | - |
+| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | - | todo | S1 | - |  | - | 1d | - |
 | S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | - | todo | - | - |  | - | 4h | dispatch first |
-| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | - | todo | - | - |  | - | 1d | advisor review, then Q3 |
-| O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | blocked | - | - |  | - | - | waits Q1; then owner |
-| O1 | [Owner: release S1 and S1R](cards/O1.md) | - | worker | - | - | blocked | S1,S1R | - |  | - | - | owner when S1, S1R done |
-| O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1 | - |  | - | - | two full UTC days after O1 |
+| S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | - | todo | - | - |  | - | 2h | - |
+| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | - | todo | S4 | - |  | - | 1d | after S4; advisor review, then Q3 |
 | L1 | [Lead CP1: open the epic, fit S3 and S5 to the ADR](cards/L1.md) | - | lead | - | - | todo | S2 | - |  | - | 2h | after Q3 accept and S2 merged |
+| S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | L1 keeps or drops |
 | S3 | [Epic phase 1: path index module (#2635)](cards/S3.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | base: epic branch |
-| S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | todo | S3 | - |  | - | 1d | base: epic branch |
+| S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | todo | S3,S2C | - |  | - | 1d | base: epic branch |
 | S6 | [Merge the epic into dev (full CI, seam, Q4)](cards/S6.md) | - | worker | - | - | todo | S5 | - |  | - | 4h | seam review, then Q4 |
 | S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | todo | S6 | - |  | - | 2h | after the dev deploy |
 | L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | lead | - | - | todo | S4 | - |  | - | 1h | - |
+| O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | done | - | - |  | - | - | done 2026-12-02 (dashboard 20%) |
+| O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | blocked | S1R | - |  | - | - | owner when S1R done; no release before |
+| O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
 | O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | blocked | L2 | - |  | - | - | owner when L2 done, or dropped |
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
 | O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | O4 | - |  | - | - | 24 h after O4's deploy |
+| O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | blocked | S8 | - |  | - | - | owner when S8 done |
 
 ## Questions
 
 | ID | Step | Question | Options | Default | Needed by | State | Answer |
 |---|---|---|---|---|---|---|---|
-| Q1 | S1R | Production Workers Logs head sampling rate for nemar-api? 0.1: a 53.5M-request day ingests ~8 GB vs ~16 GB at 0.2; both pass the gate; 5xx kept unsampled by S1 | 0.1 (Recommended) / 0.2 / Keep 1.0 (no sampling) | none | 2026-12-03T12:00 | open |  |
-| Q2 | - | Workers AI ($14.14 in November) is in no sub-issue of #2633. Add one? | File a fourth sub-issue to measure and cut it (Recommended) / Leave Workers AI out of this plan | none | 2026-12-09T17:00 | open |  |
+| Q1 | S1R | Production Workers Logs head sampling rate for nemar-api? 0.1: a 53.5M-request day ingests ~8 GB vs ~16 GB at 0.2; both pass the gate; 5xx kept unsampled by S1 | 0.1 (Recommended) / 0.2 / Keep 1.0 (no sampling) | none | 2026-12-03T12:00 | closed | 0.2 (owner, 2026-12-02T14:49-08:00) |
+| Q2 | - | Workers AI ($14.14 in November) is in no sub-issue of #2633. Add one? | File a fourth sub-issue to measure and cut it (Recommended) / Leave Workers AI out of this plan | none | 2026-12-09T17:00 | closed | Filed as sub-issue #2638 under #2633; add it to the plan (owner, 2026-12-02T14:49-08:00) |
 
 ## Proposals
 

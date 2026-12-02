@@ -14,9 +14,13 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T14:38-08:00 | S1 and S1R go to dev as standalone PRs, not through the epic; release path is the next ordinary release (no hotfix path exists without a hand version bump); O0 offers the dashboard rate meanwhile | lead |  |
 | 2026-12-02T14:38-08:00 | #2635 runs as an epic on feature/issue-2635-epic-path-index (name must match test.yml's feature/issue-*-epic-* for PR CI); ADR first (S2), then L1 opens the epic | lead |  |
 | 2026-12-02T14:38-08:00 | Recommended index design: lazily built ETag-keyed contiguous shards in the Workers Cache API, file answers only, scan fallback; S2 measures and accepts or overturns | lead |  |
+| 2026-12-02T14:49-08:00 | Production head sampling rate 0.2 (owner chose 0.2 over the 0.1 recommendation) | owner |  |
+| 2026-12-02T14:49-08:00 | Workers AI is in scope as #2638: a read-only attribution step (S8, nemar_llm_metrics and call sites), the owner's reading (O6), then a decision at CP4 | owner |  |
+| 2026-12-02T14:50-08:00 | O0 done 2026-12-02: production nemar-api Logs sampling set to 20% in the dashboard (Settings > Observability > Sampling), verified persisted; api and data hosts answer 200. The next production deploy without S1R resets it to 100% | owner |  |
 
 ## Log
 
 | Time | Event |
 |---|---|
 | 2026-12-02T14:38-08:00 | board initialized by the lead (plan pack written 2026-12-02); pack review pending before the first tick |
+| 2026-12-02T14:57-08:00 | pack review dispositions applied (design D1-D10, executability E1-E12); S1 split into S1 and S1E; S2C, S8, O6 added; S1R first; budget 30/day and 5 advisors proposed, not applied |
