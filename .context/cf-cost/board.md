@@ -17,10 +17,10 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Repo | nemarOrg/nemar-cli |
 | Integration branch | dev |
 | Manager id | mba-claude-opus-cfcost |
-| State | running |
+| State | paused |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T18:11-08:00 |
-| Next tick | 2026-12-02T18:41-08:00 |
+| Last tick | 2026-12-02T18:34-08:00 |
+| Next tick | - |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 

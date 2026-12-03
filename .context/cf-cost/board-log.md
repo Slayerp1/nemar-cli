@@ -109,3 +109,5 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T18:23-08:00 | merged PR 2682 (S9) after r2 and 21/21 checks |
 | 2026-12-02T18:23-08:00 | PR 2684: e2e-sandbox passed on the single rerun (flaky 60 s validate timeout, unrelated to diff); all checks green; merge after 10-minute spacing from 2682 |
 | 2026-12-02T18:33-08:00 | merged PR 2684 (S2C, per-path answer cache) as a1624a36; all of today's code steps are on dev |
+| 2026-12-02T18:34-08:00 | filed the CPU-floor issue authorized by Q3' option A |
+| 2026-12-02T18:34-08:00 | pausing: every remaining step waits on the owner (O1 release) or a date (O7 reads the 2026-12-03 UTC day from 2026-12-04 06:00 UTC; O2 three days after the release) |
