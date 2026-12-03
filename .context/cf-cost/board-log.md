@@ -28,6 +28,8 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:58-08:00 | O6 read 1 (manager, Chrome, per Q7): 30 d reranker 1.29M neurons / 4.57B tokens, embeddings 5.72k; 24 h reranker 24.67k neurons / 87.3M tokens; reranker 99.6%, ~$4.90/month at the current rate (computed); posted on 2638 | manager |  |
 | 2026-12-02T16:04-08:00 | S2 stop ruled: resume with a tail-only expected effect (scan 1-5 ms of ~17 ms on nm000229; tail still scan-bound); S2C stays kept (73.9%); new S2A attributes the ~15 ms floor locally; L1 waits for S2A and Q3'; Q3' (owner) proposes #2635's acceptance as billed CPU/request <= 50% and P99 <= 30% of the post-S1 baseline (O2 now reads it) | lead |  |
 | 2026-12-02T16:37-08:00 | Owner query (manager, Chrome, per owner OK): 24 h data.nemar.org avg 76.87 / median 24 / p90 212 ms CPU, sum 73.0M ms; nm00* 64%, on00* 36% (avg 120, p90 341); nm000229 1% (median 6, avg 16.5). Billed CPU is the tail across many datasets; supports the index and per-path cache; recorded in evidence/S2A | manager |  |
+| 2026-12-02T16:39-08:00 | S1E review round 1 (PR #2668): in this PR A (export-line test), B (zarr and mcp onError reasons), C (annex-get-status), D (RESIDUALS), E (per-kind caps 120/5/20), F (privacy note, ray 64 and method 16 caps); filed: in-handler queue failure recording (email-outbox.ts) | lead |  |
+| 2026-12-02T16:48-08:00 | Advisor A3: .context/decisions/README.md wins over card S2: ADR 0150 merges proposed after Q3 and is accepted by the PR that completes it (S6, or S2C if the D1 gate fails). A1: D1 gate read by new owner step O7 on 2026-12-04; L1 waits for it. A4: S2C 256 KiB manifest floor if D2 says so. Q3, D1, D2, Q3' asked as one batch | lead |  |
 
 ## Log
 
@@ -61,3 +63,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:22-08:00 | PR 2664 r1: code ready-with-fixes (8 incl. build race, marker, admission, unsupported tail claim, shard I/O receipts), comments ready-with-fixes (3 important + edits); all accepted; fix round sent to lead-S2 |
 | 2026-12-02T16:27-08:00 | S1E reported PR 2668 (head 18d5f810): scope ok, server-errors 23 pass; r1 panel dispatched; two lead questions carried into review (c.error fallback, annex-fetch-error mapping) |
 | 2026-12-02T16:34-08:00 | S2A done: warm distinct path 4.21 ms, memo hit 2.10 ms, scan 1.19 ms warm; fresh isolate 71.7 ms module eval + 25 ms first request; unexplained 13-15 ms per request locally, consistent with isolate churn; logger 0.3-0.4 ms; limiter 0.4 ms; patch notes: zod copies 29% of module eval, Hono matcher build half of first request, loadVersionRows unused on 302 |
+| 2026-12-02T16:38-08:00 | tick 16:37: S1E r1 tests review pending; S2 r1 fixes running; O1 with owner |
+| 2026-12-02T16:39-08:00 | PR 2668 r1: code+errors and tests ready-with-fixes; worker-entry-exports test fails (out of scope); out-of-scope/design items A-F to lead; in-scope fixes held for the same round |
+| 2026-12-02T16:40-08:00 | lead ruled S1E r1 (d487e01b, 2e3d684c): A-F accepted; filed #2672 (queue per-message recording); r1 fix round sent to impl-S1E |
+| 2026-12-02T16:41-08:00 | S2 r1 fixes at a10520ce (12/12 fixed, direction unchanged); r2 delta review and the runbook's advisor design review dispatched in parallel |
