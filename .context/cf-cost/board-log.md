@@ -36,6 +36,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:59-08:00 | Owner raised claude-worker to 3 slots for 2026-12-02 | owner |  |
 | 2026-12-02T17:06-08:00 | L2 patch notes: S9 logs head-cache and diagnostic GET status; new S10 (signed S3 requests with cache no-store) runs independently and ships with S9; O2 adds S4 queries 1-2 for R13; one hypothesis comment on #2656 authorized | lead |  |
 | 2026-12-02T17:08-08:00 | L1a patch notes: S2C may merge today; if D1 fails after it merged, conditional S11 (docs PR) accepts ADR 0150 with O7's reading; S2C and S9 share fileOrIndexHandler (second to merge takes origin/dev); S5 layer order per ADR 0150 (memo, index, per-path cache, scan); L1 no longer touches S2C | lead |  |
+| 2026-12-02T17:21-08:00 | S10 review round 1 (PR #2678): widen to lockObjectKeys and headArchiveKey (same no-store path; lockObjectKeys reads x-amz-version-id, so a cached HEAD is wrong regardless of #2656); pinned by test and a grep for plain fetch(signed) | lead |  |
 
 ## Log
 
@@ -81,3 +82,10 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T17:05-08:00 | L2 done (CP2): O3 dropped; R8/R9 updated, R13 added; 503 hypothesis (zone cache turns cacheable .gz/.jpg HEAD into GET, breaking SigV4) and S9/O2 patch notes sent to the lead |
 | 2026-12-02T17:07-08:00 | posted the 503 hypothesis and S9/S10 plan on #2656 (plan section 0 authorizes); dispatched S10 (claude-worker, Opus xhigh) |
 | 2026-12-02T17:07-08:00 | L1a done: S2C card fitted to ADR 0150 (2f55dee8), passes card; patch notes (queue.md S2C/S9 overlap, L1 and S5 ordering text, ADR acceptance gap if D1 fails) sent to the lead |
+| 2026-12-02T17:09-08:00 | tick 17:09: CI running on 2664 (14 pass, 4 pending) and 2668 (8 pass, 11 pending); S10 active; monitors armed |
+| 2026-12-02T17:14-08:00 | S10 reported PR 2678 (head 4adc89c4): scope ok, new test 2 pass; r1 panel dispatched |
+| 2026-12-02T17:17-08:00 | merged PR 2664 (S2, ADR 0150) as dce9d5ba; S2C ready |
+| 2026-12-02T17:17-08:00 | dispatched S2C (claude-worker, Opus xhigh) |
+| 2026-12-02T17:21-08:00 | PR 2678 r1: code ready (1 scope gap), tests ready-with-fixes (compat-date pin, recorder); lead widened S10 (b970969d); fix round sent |
+| 2026-12-02T17:28-08:00 | merged PR 2668 (S1E) as 23b5da4e; O1 release now carries S1R, S1 and S1E |
+| 2026-12-02T17:28-08:00 | dispatched S9 (claude-worker, Opus xhigh) |
