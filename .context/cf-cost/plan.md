@@ -53,6 +53,7 @@ It never deploys, never runs a migration, never changes a Cloudflare dashboard, 
 - The phase sub-issues of #2635 and the epic branch, created by the lead at L1 with `project:epic-dev`.
 - At most one new issue for a code cause of the nm000254 503s, filed by the lead at L2 from S4's proposed body, when the fix does not become a step of this plan.
 - One issue per review finding the lead rules "filed" (code the pull request does not touch), filed by the manager with the finding and the ruling.
+- The CPU-floor issue the owner's Q3' answer (option A) calls for, filed by the manager under #2633 with S2A's evidence (start-up of about 72 ms per fresh isolate, Hono's route matchers built on the first request, four copies of zod, and the per-isolate request counter S2A proposes to measure isolate churn).
 
 Nothing else outward: every Cloudflare change, every release and every measurement read from billing is an owner step (section 3).
 
@@ -98,20 +99,22 @@ Each step has one card in `cards/`, dispatched verbatim; the board's Steps table
 | S8 | Workers AI call sites are listed and the owner has exact reads to attribute the spend | findings with four sections | none | worker | 2h | none (read-only) |
 | S2 | A proposed ADR decides the layers (per-path cache, index), keeps I1 to I16, and carries measured costs | ADR index test; I1 to I16 present; S2C outcome stated; advisor design review; Q3 | S4 | lead | 1d | dev |
 | S2A | A measured breakdown says where a data-file 302's CPU goes outside the scan, start-up included, with the owner's per-dataset CPU query | evidence with five sections, measured per-group CPU | none | worker-hard | 4h | none (local) |
-| L1 | The epic exists (or, if the D1 gate fails, the index steps are dropped); S2C, S3, S5 and O4 match the ADR | `card` passes on the four; epic branch exists | S2, S2A, O7, Q3' | lead | 2h | plan branch |
+| L1a | Card S2C matches ADR 0150 (D2 floor included), so S2C dispatches when #2664 merges | `card` passes on S2C; a note names the #2664 head read | none | worker-hard | 45m | plan branch (manager commits) |
+| L1 | After the D1 gate: the epic exists and S3, S5 and O4 match ADR 0150, or the index steps are dropped | `card` passes on the three; epic branch exists | S2, S2A, O7 | lead | 2h | plan branch |
+| S9 | When S3 refuses the signed HEAD, the log line names S3's error code and request id (#2656); responses unchanged | diagnostic test with cap and throwing GET; revert checks | S1E | worker-hard | 3h | dev |
 | O7 | Owner: read the D1 index gate for 2026-12-03 | the gate ratio against D1's threshold; medians rise with manifest size | D1 answered | owner | - | - |
-| S2C | Repeated file requests in a data center are answered from a per-path Cache API entry, responses identical | no existing test edited; differential route tests; gate, freshness and `latest` tests | L1 | worker-hard | 1d | dev |
+| S2C | Repeated file requests for manifests of at least 256 KiB are answered from a per-path Cache API entry, responses identical | no existing test edited; differential route tests; gate, freshness and `latest` tests | S2, L1a | worker-hard | 1d | dev |
 | S3 | A module builds, stores and reads the path index, proven equal to `ResolvePathQuery`'s file answers | differential tests; build memory bound; build marker; bench thresholds | L1 | worker-hard | 1d | epic |
 | S5 | The file route answers file paths from the index; every response stays identical | no existing test edited; route differential tests; I11 and I13 tests | S3, S2C | worker-hard | 1d | epic |
 | S6 | The epic merges into `dev` with full CI green, a seam review and the owner's approval | `gh pr checks` green on the final head; Q4 | S5 | worker | 4h | dev |
 | S7 | Staging shows file requests answered from the index | 95% `desc="index"` on pass 2; median reads per index answer at most 2; no 5xx | S6 | worker | 2h | none (read-only) |
-| L2 | O3's card holds S4's exact owner steps, or O3 is dropped | `card` passes on O3, or the note drops it | S4 | lead | 1h | plan branch |
+| L2 | O3's card holds S4's exact owner steps, or O3 is dropped | `card` passes on O3, or the note drops it | S4 | worker-hard | 1h | plan branch (manager commits) |
 | O0 | Owner: production sampling 20% in the dashboard | done 2026-12-02 | - | owner | - | - |
 | O1 | Owner: the next release, which must carry S1R | `wrangler-sccn.toml` on `dev` shows 0.2 before the release; `/health` version | S1R | owner | - | - |
 | O2 | Owner: read logs and errors after a release carrying S1 and S1E | ingest per million requests at most one third of baseline; a 5xx findable by ray id; R7 trigger | O1, S1, S1E | owner | - | - |
 | O3 | Owner: apply S4's rule, if any | the card's literal checks | L2 | owner | - | - |
 | O4 | Owner: release the path index | `/health` version; `desc="index"` on a repeat request | S7 | owner | - | - |
-| O5 | Owner: read CPU after O4 | billed CPU per request under 15 ms; the issue's median and P90 reported | O4 | owner | - | - |
+| O5 | Owner: read CPU after O4 | billed CPU per request at most 50% and P99 at most 30% of the post-S1 baseline (Q3' A); median and P90 reported | O4 | owner | - | - |
 | O6 | Owner: read the Workers AI numbers S8 names | Q7 answered | S8 | owner | - | - |
 
 Owner steps carry Tier `worker` on the board (the skill has no owner tier) and are never dispatched: they start `blocked` and the manager moves each to `owner` when its dependencies are done.
@@ -215,6 +218,17 @@ Any WAF or rate-limit rule is an owner step (O3) with the exact expression, acti
 The Worker calls Workers AI for search embeddings (`@cf/baai/bge-small-en-v1.5`, `services/dataset-search.ts`) and reranking (`@cf/baai/bge-reranker-base`, `services/search-rerank.ts`), and meters LLM use in the Analytics Engine dataset `nemar_llm_metrics` (`services/llm-metrics.ts`).
 S8 lists every call site, its trigger and frequency, and writes the exact reads; the owner runs them (O6, question Q7); the lead proposes a decision in the CP4 note (for example caching query embeddings), and any code change becomes a new card then.
 
+### 2.5 Today (2026-12-02, owner's request)
+
+The index cannot be decided today (O7 reads the full UTC day 2026-12-03 from 2026-12-04 06:00 UTC), so today's order is everything that does not wait on it:
+
+1. L1a now (fits S2C to ADR 0150 at #2664's head; worker slot, Opus xhigh).
+2. L2 now if a second worker slot is free, otherwise after L1a (both edit different files in the plan worktree and do not commit; the manager commits).
+3. S2C as soon as #2664 merges and L1a is done.
+4. S9 as soon as S1E merges.
+5. The manager files the CPU-floor issue (Q3' option A); the owner runs S2A's per-dataset query (`evidence/S2A-cpu-attribution.md`, "Owner query"), which also tells isolate churn from a per-request floor.
+6. Releases: O1 as soon as S1E merges (it carries S1R, S1 and S1E), and a second release when S2C and S9 merge; releases are cheap here (several a day).
+
 ## 3. Owner steps and the numbers the owner reads
 
 Workers cannot read billing or the dashboard; these readings are the plan's production gates.
@@ -224,7 +238,7 @@ Read dates follow a literal rule (runbook, "Releases and read dates"): the deplo
 | Step | The owner reads | Passes when |
 | --- | --- | --- |
 | O2 | the same pairs for the two full UTC days before the read date, after a release carrying S1 and S1E; Metrics CPU median, P90, P99 and billed CPU ms per request (the post-S1 CPU baseline for O5); Analytics Engine data points per day; whether an hourly cron's runs all appear (R1); the error query in `cards/O2.md` | GB per million requests at most one third of the baseline's, and a 5xx found by its ray id in `nemar_api_errors` (or none occurred); the R7 projection decides whether Q8 is asked |
-| O5 | Billing's Workers CPU ms and requests for the full UTC day before the read date; Metrics CPU median, P90, P99, invocations, memory, exceeded counts | billed CPU ms per request under 15 (November: about 103, computed), with invocations 0.5 to 2 times 995k; #2635 closes when its own median under 5 ms and P90 under 20 ms also hold |
+| O5 | Billing's Workers CPU ms and requests for the full UTC day before the read date; Metrics CPU median, P90, P99, invocations, memory, exceeded counts | billed CPU ms per request at most 50% of the post-S1 baseline's and P99 at most 30% of its P99, at comparable traffic (Q3' option A, 2026-12-02); median and P90 reported, not gated |
 | O6 | S8's reads | informational: the CP4 decision on #2638 |
 | CP4 | the December cycle so far, per product | informational: the closing note on #2633 |
 
@@ -244,6 +258,8 @@ Asked later by the manager, text fixed in `runbook.md`, each with default none:
 - **Q4** (S6): approve the epic merge into `dev`.
 - **Q5, Q6, Q7** (O2, O5, O6): the numbers read.
 - **Q8** (only if O2's R7 projection exceeds 25 GB): keep 0.2, lower the rate, or invocation logs off with a compact line.
+Answered by the owner on 2026-12-02 (evening): Q3 approve ADR 0150; D1 30%; D2 per-path cache only for manifests of at least 256 KiB; Q3' option A. The owner also asked for the work to be done today and doubled the budget (Agents today 60, Advisor consults 10). Their texts as asked:
+
 - **Q3** (one batch with D1, D2 and Q3'): "Approve ADR 0150 (a per-path answer cache first; the path index built only if the D1 gate passes) as written? It merges as proposed and becomes accepted when the pull request that builds it merges to dev." Options: Approve (Recommended) / Approve with the changes I name / Reject and keep the scan.
 - **D1**: "Build the path index only if production shows the scan carries enough CPU: over the full UTC day 2026-12-03 on data.nemar.org, (sum of 302 CPU minus 6 ms times the 302 count) is at least this share of all data.nemar.org CPU, and 302 medians rise with manifest size (step O7 reads it on 2026-12-04)?" Options: 30% (Recommended) / 20% / No gate: build the index regardless.
 - **D2**: "Ship the per-path answer cache (S2C)?" Options: Keep it under the pre-registered rule (73.9% repeats), only for manifests of at least 256 KiB (Recommended) / Keep it as written, for every manifest / Gate it on the same production query as the index.

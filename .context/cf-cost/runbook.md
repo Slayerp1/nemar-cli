@@ -46,7 +46,7 @@ Never the whole log or large evidence files.
 7. Contribute (the skill's closed checklist).
 8. Ask the owner if an event needs it.
 9. `B log` one line per event; commit the board and log on `plan/cf-cost` with a message under 50 characters (`docs: cf-cost board, <what>`), never `[skip ci]` (the plan's pull request is squash-merged at the end, and the marker would land on `dev`); push only at checkpoints; `B tick <board> --next 30m` or `--next 60m`; ScheduleWakeup.
-   While L1 or L2 is `active`, run no git command in the plan worktree: write the board through the helper only, and commit after the lead step reports.
+   While L1, L1a or L2 is `active`, run no git command in the plan worktree: write the board through the helper only, and commit their files and the board after they report (L1a and L2 do not commit their own files).
 
 ## Dispatch recipe
 
@@ -57,7 +57,7 @@ Never the whole log or large evidence files.
    - a phase step (S3, S5): `git -C /Users/yahya/Documents/git/nemar/nemar-cli worktree add <Worktree> -b <Branch> origin/feature/issue-2635-epic-path-index`, with the branch name L1 wrote on the card;
    - S6: no new worktree or branch; it works in `/Users/yahya/Documents/git/nemar/nemar-cli-worktrees/cf-cost-epic`, which L1 created;
    - a read-only step (S4, S7, S8): `git -C /Users/yahya/Documents/git/nemar/nemar-cli worktree add --detach <Worktree> origin/dev`;
-   - a lead step on the plan (L1, L2): no new worktree (L1 creates the epic's); first commit the board, the log and any evidence in the plan worktree, so the lead's scoped status check starts clean.
+   - a step on the plan (L1, L1a, L2): no new worktree (L1 creates the epic's); first commit the board, the log and any evidence in the plan worktree. L1a and L2 run in `claude-worker` slots as worker-hard (the same Opus xhigh model as the lead slot).
 4. `B card <card>`; it must pass.
 5. Spend: `B spend <board> "Agents today"` for this agent. Every other agent spends too: each reviewer, the delta reviewer, each fix dispatch, each lead and advisor (advisors also `B spend <board> "Advisor consults"`). At the limit, stop dispatching and ask.
 6. Send: `cards/README.md`, then the card verbatim, then live facts copied from the board and the world now: the `origin/dev` tip (and the epic branch tip for S3 and S5); open pull requests whose files overlap the card's Scope (`gh pr list -R nemarOrg/nemar-cli --state open --json number,files`); for L1, Q3's answer; for L2, the path of S4's findings; for S2, the path of S4's findings; for S7, S6's merge commit.

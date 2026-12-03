@@ -4,7 +4,7 @@ Status: ready
 Tier: worker-hard
 Timebox: L, 1 day; escalate at 2 days or two failed approaches
 Needs: none
-Depends: L1 (L1 keeps this step only under the rule in S2's ADR; otherwise the board drops it)
+Depends: S2 merged (#2664), and L1a (which fits this card to ADR 0150)
 Issues: #2635 (part of #2633)
 Base: dev
 Branch: feature/issue-2635-path-answer-cache
@@ -38,8 +38,8 @@ Settled, unless the ADR says otherwise (then the ADR wins and L1 has rewritten t
 3. Only a `ResolvePathQuery` answer of kind `file` is stored, as `{ header, entry }`; never a directory, an absent path, a presigned URL or a HEAD outcome (I5, I14). It is written through `waitUntil` after the scan's answer is final.
 4. It is read only with the ETag the edge copy vouches for inside `MANIFEST_TRUST_WINDOW_MS` (I3); outside the window it is a miss and the scan path revalidates. A missing or unparseable entry is a miss (I11).
 5. `ManifestReadSource` gains `"path-cache"`, so `Server-Timing` reads `manifest;dur=...;desc="path-cache"` on a hit.
-6. Manifest floor (owner question D2, recommended answer): the cache is read and written only for a manifest whose edge copy is at least 256 KiB (262,144 bytes, its `Content-Length`); smaller manifests scan as today. If the owner answered D2 otherwise, L1 has rewritten this line.
-7. If the D1 gate failed (L1's note says so), this pull request also sets ADR 0150 (or the number S2 took) to `accepted` with an `**Accepted:**` line and the gate's reading, per `.context/decisions/README.md`.
+6. Manifest floor (owner's D2 answer, 2026-12-02): the cache is read and written only for a manifest whose edge copy is at least 256 KiB (262,144 bytes, its `Content-Length`); smaller manifests scan as today.
+7. If the D1 gate has failed by the time this merges (L1's note says so; the manager adds it as a live fact), this pull request also sets ADR 0150 to `accepted` with an `**Accepted:**` line and the gate's reading, per `.context/decisions/README.md`.
 
 The implementer may choose: function names and where the read sits in `manifest-source.ts`.
 
