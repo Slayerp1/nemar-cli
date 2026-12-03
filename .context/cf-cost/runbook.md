@@ -86,8 +86,9 @@ Record the review where it survives: the findings and their outcomes as one comm
 1. One advisor consult: a design review of the ADR against plan section 2.2 (I1 to I16, the alternatives, the receipts, the S2C rule), read-only, in the escalation brief format.
 2. Every advisor finding goes to the S2 worker in one fix round, except those the advisor grades `note`. A finding the S2 worker contests is not fixed; it is listed in Q3's text for the owner.
 3. Then ask Q3: "Accept ADR (number, path-index design) as written? Contested findings: (list or none)." Options: "Accept (Recommended) / Accept with the changes I name / Reject and keep the scan". Default none.
-4. "Accept": the S2 worker sets Status `accepted` with the date and "owner", pushes, and the manager merges after checks are green.
-   "Accept with changes": the S2 worker applies exactly the changes named, in one more round, sets `accepted`, and the manager merges after checks are green.
+4. Q3 is asked in one batch with D1, D2 and Q3' (plan section 4, exact text). "Approve": the S2 worker records the approval and the D1, D2 answers in the ADR, keeps Status `proposed`, pushes, and the manager merges after checks are green.
+   "Approve with changes": the S2 worker applies exactly the changes named, in one more round, then as above.
+   The ADR becomes `accepted` later, in S6 or in S2C (card S2, decision 1).
    "Reject": set S2C, S3, S5, S6, S7, O4 and O5 `dropped` (dropped-dependency rule below), log it, and ask the lead for a closing note on #2635.
 
 ### A step is dropped

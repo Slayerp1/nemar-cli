@@ -98,7 +98,8 @@ Each step has one card in `cards/`, dispatched verbatim; the board's Steps table
 | S8 | Workers AI call sites are listed and the owner has exact reads to attribute the spend | findings with four sections | none | worker | 2h | none (read-only) |
 | S2 | A proposed ADR decides the layers (per-path cache, index), keeps I1 to I16, and carries measured costs | ADR index test; I1 to I16 present; S2C outcome stated; advisor design review; Q3 | S4 | lead | 1d | dev |
 | S2A | A measured breakdown says where a data-file 302's CPU goes outside the scan, start-up included, with the owner's per-dataset CPU query | evidence with five sections, measured per-group CPU | none | worker-hard | 4h | none (local) |
-| L1 | The epic exists; S2C kept or dropped; S2C, S3, S5 and O4 match the ADR | `card` passes on the four; epic branch exists | S2, S2A, Q3' | lead | 2h | plan branch |
+| L1 | The epic exists (or, if the D1 gate fails, the index steps are dropped); S2C, S3, S5 and O4 match the ADR | `card` passes on the four; epic branch exists | S2, S2A, O7, Q3' | lead | 2h | plan branch |
+| O7 | Owner: read the D1 index gate for 2026-12-03 | the gate ratio against D1's threshold; medians rise with manifest size | D1 answered | owner | - | - |
 | S2C | Repeated file requests in a data center are answered from a per-path Cache API entry, responses identical | no existing test edited; differential route tests; gate, freshness and `latest` tests | L1 | worker-hard | 1d | dev |
 | S3 | A module builds, stores and reads the path index, proven equal to `ResolvePathQuery`'s file answers | differential tests; build memory bound; build marker; bench thresholds | L1 | worker-hard | 1d | epic |
 | S5 | The file route answers file paths from the index; every response stays identical | no existing test edited; route differential tests; I11 and I13 tests | S3, S2C | worker-hard | 1d | epic |
@@ -243,6 +244,9 @@ Asked later by the manager, text fixed in `runbook.md`, each with default none:
 - **Q4** (S6): approve the epic merge into `dev`.
 - **Q5, Q6, Q7** (O2, O5, O6): the numbers read.
 - **Q8** (only if O2's R7 projection exceeds 25 GB): keep 0.2, lower the rate, or invocation logs off with a compact line.
+- **Q3** (one batch with D1, D2 and Q3'): "Approve ADR 0150 (a per-path answer cache first; the path index built only if the D1 gate passes) as written? It merges as proposed and becomes accepted when the pull request that builds it merges to dev." Options: Approve (Recommended) / Approve with the changes I name / Reject and keep the scan.
+- **D1**: "Build the path index only if production shows the scan carries enough CPU: over the full UTC day 2026-12-03 on data.nemar.org, (sum of 302 CPU minus 6 ms times the 302 count) is at least this share of all data.nemar.org CPU, and 302 medians rise with manifest size (step O7 reads it on 2026-12-04)?" Options: 30% (Recommended) / 20% / No gate: build the index regardless.
+- **D2**: "Ship the per-path answer cache (S2C)?" Options: Keep it under the pre-registered rule (73.9% repeats), only for manifests of at least 256 KiB (Recommended) / Keep it as written, for every manifest / Gate it on the same production query as the index.
 - **Q3'** (asked with Q3, 2026-12-02; changes an owner-approved gate): #2635's acceptance (CPU median under 5 ms, P90 under 20 ms) assumed the scan dominated every request; S2 measured it at 1 to 5 ms of the dominant traffic's ~17 ms. Options: (A, Recommended) #2635 passes when billed CPU ms per request is at most 50% of the post-S1 baseline (O2) and P99 at most 30% of the post-S1 baseline P99, at comparable traffic, with median and P90 reported; the ~15 ms floor becomes its own issue from S2A's evidence. (B) Keep the 5 ms median; #2635 then stays open until a fix for the floor lands, outside this epic. (C) Hold the index epic until S2A and the owner's per-dataset reading show the scan's share of billed CPU, then decide.
 
 ## 5. Budget and capacity
