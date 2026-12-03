@@ -52,6 +52,7 @@ It never deploys, never runs a migration, never changes a Cloudflare dashboard, 
 - One closing comment on each of #2634, #2635 and #2636 when its production gate passed, quoting the numbers; the manager closes those three issues. The owner closes #2633 and #2638.
 - The phase sub-issues of #2635 and the epic branch, created by the lead at L1 with `project:epic-dev`.
 - At most one new issue for a code cause of the nm000254 503s, filed by the lead at L2 from S4's proposed body, when the fix does not become a step of this plan.
+- One issue per review finding the lead rules "filed" (code the pull request does not touch), filed by the manager with the finding and the ruling.
 
 Nothing else outward: every Cloudflare change, every release and every measurement read from billing is an owner step (section 3).
 
