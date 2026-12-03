@@ -80,7 +80,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
 | O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | dropped | L2 | - |  | - | - | dropped at CP2 (no rule cuts bulk traffic without cutting real downloaders) |
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | dropped | S7 | - |  | - | - | D1 gate failed (CP1) |
-| O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | O4 | - |  | - | - | 24 h after O4's deploy |
+| O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | S1R | - |  | - | - | read UTC day 2026-12-04 from 2026-12-05 |
 | O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | done | S8 | - |  | - | - | read 1 recorded; cut decision at CP4 |
 | S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
 | O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | done | - | - |  | - | - | 25.9% <30%: gate failed (notes/CP1.md) |
