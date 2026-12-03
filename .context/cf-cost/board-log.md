@@ -33,6 +33,8 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:52-08:00 | Owner answers 2026-12-02T16:52: Q3 approve ADR 0150 (merges proposed; accepted when the building PR merges); D1 index gate 30% over the full UTC day 2026-12-03; D2 per-path cache only for manifests >=256 KiB; Q3' option A (#2635 passes at billed CPU/request <=50% and P99 <=30% of the post-S1 baseline; the ~15 ms floor gets its own issue) | owner |  |
 | 2026-12-02T16:54-08:00 | Owner doubled the budget to get the work done today: Agents today 60, Advisor consults 10 | owner |  |
 | 2026-12-02T16:57-08:00 | Re-plan for today (owner: done today): L1 split; L1a fits S2C to ADR 0150 now; S2C depends on S2 and L1a only; L1 (epic, S3, S5, O4) stays behind O7 and D1; L1a and L2 retiered to worker-hard (same Opus xhigh) to run in claude-worker; new S9 (#2656 diagnostics) after S1E; O5 gate per Q3' A; floor issue authorized | lead |  |
+| 2026-12-02T16:59-08:00 | Owner raised claude-worker to 3 slots for 2026-12-02 | owner |  |
+| 2026-12-02T17:06-08:00 | L2 patch notes: S9 logs head-cache and diagnostic GET status; new S10 (signed S3 requests with cache no-store) runs independently and ships with S9; O2 adds S4 queries 1-2 for R13; one hypothesis comment on #2656 authorized | lead |  |
 
 ## Log
 
@@ -72,3 +74,9 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:41-08:00 | S2 r1 fixes at a10520ce (12/12 fixed, direction unchanged); r2 delta review and the runbook's advisor design review dispatched in parallel |
 | 2026-12-02T16:53-08:00 | Q3/D1/D2/Q3' answered by owner (approve; 30%; >=256 KiB; A); S2 final fix round sent (owner answers + advisor A1-A8 + delta r2 1-8) |
 | 2026-12-02T16:53-08:00 | S1E r1 fixes at ef5bacd1 (all gates pass, revert checks ok); r2 delta review dispatched; per-kind handler caps reading checked in review |
+| 2026-12-02T16:59-08:00 | S2 final round at 2f55dee8 verified by report (gates rerun); review record posted on 2664; S1E r2 delta: ready once exceptionReason guard fixed; slots claude-worker=3 per owner |
+| 2026-12-02T17:00-08:00 | dispatched L1a and L2 (claude-worker, Opus xhigh, edit-only in plan worktree); S1E final fix sent; no manager git in the plan worktree while L1a/L2 are active |
+| 2026-12-02T17:02-08:00 | S1E final fix at 57d15cc2 verified (server-errors 39 pass); review record posted on 2668; CI monitored |
+| 2026-12-02T17:05-08:00 | L2 done (CP2): O3 dropped; R8/R9 updated, R13 added; 503 hypothesis (zone cache turns cacheable .gz/.jpg HEAD into GET, breaking SigV4) and S9/O2 patch notes sent to the lead |
+| 2026-12-02T17:07-08:00 | posted the 503 hypothesis and S9/S10 plan on #2656 (plan section 0 authorizes); dispatched S10 (claude-worker, Opus xhigh) |
+| 2026-12-02T17:07-08:00 | L1a done: S2C card fitted to ADR 0150 (2f55dee8), passes card; patch notes (queue.md S2C/S9 overlap, L1 and S5 ordering text, ADR acceptance gap if D1 fails) sent to the lead |

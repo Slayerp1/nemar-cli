@@ -39,7 +39,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Slot | Platform | Tiers | Max | Can | Notes |
 |---|---|---|---|---|---|
-| claude-worker | Claude | worker-light, worker, worker-hard | 2 | gui, browser | implementers; the quick-wins loop runs up to 6 more on this machine |
+| claude-worker | Claude | worker-light, worker, worker-hard | 3 | gui, browser | implementers; the quick-wins loop runs up to 6 more on this machine |
 | claude-opus | Claude | lead | 1 | gui, browser | lead steps S2, L1, L2 |
 | codex | Codex | worker-light, worker, worker-hard, lead | 0 | | owner opens this slot; never computer use or visible runs |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 60 | 28 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 60 | 32 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 10 | 1 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -62,11 +62,11 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | done | - | 2639 | r1 code+tests 3 fixed 1 rejected | 2026-12-02T15:07-08:00 | 1h | merged b76e2ac8 |
 | S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | done | - | 2640 | r1 code+tests 8 fixed 1 rejected 1 filed; r2 delta 3 fixed | 2026-12-02T15:07-08:00 | 2h | merged b01b696f |
-| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | claude-worker | review | S1 | 2668 | r1 code+errors+tests: A-F + 8 fixed, 1 filed (#2672) | 2026-12-02T16:03-08:00 | 1d | r2 delta review of ef5bacd1 |
+| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | claude-worker | review | S1 | 2668 | r1 code+errors+tests A-F+8 fixed, 1 filed (#2672); r2 delta 1 fixed | 2026-12-02T16:03-08:00 | 1d | waiting on CI at 57d15cc2 |
 | S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T15:30-08:00 | 4h | findings posted on 2636; stop condition: multi-dataset 503s |
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | claude-worker | done | - | - |  | 2026-12-02T15:42-08:00 | 2h | posted on 2638 |
-| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | review | S4 | 2664 | r1 code+comments 12 fixed; r2 delta 8 + advisor A1-A8 fixed (final round) | 2026-12-02T15:42-08:00 | 1d | final fixes, then CI and merge |
-| L1a | [Fit S2C to ADR 0150 today](cards/L1a.md) | - | worker-hard | - | - | todo | - | - |  | - | 45m | dispatch now; manager commits its files |
+| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | review | S4 | 2664 | r1 code+comments 12 fixed; r2 delta 8 + advisor A1-A8 fixed (final round) | 2026-12-02T15:42-08:00 | 1d | waiting on CI at 2f55dee8 |
+| L1a | [Fit S2C to ADR 0150 today](cards/L1a.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T17:00-08:00 | 45m | S2C fitted to ADR 0150 at 2f55dee8 |
 | L1 | [Lead CP1: open the epic after the D1 gate](cards/L1.md) | - | lead | - | - | todo | S2,S2A,O7 | - |  | - | 2h | after Q3 and Q3' answered, S2 merged, S2A done |
 | S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | - | todo | S2,L1a | - |  | - | 1d | when #2664 merges and L1a is done |
 | S9 | [#2656 diagnostics: S3 error code on a refused HEAD](cards/S9.md) | - | worker-hard | - | - | todo | S1E | - |  | - | 3h | after S1E merges |
@@ -74,16 +74,17 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | todo | S3,S2C | - |  | - | 1d | base: epic branch |
 | S6 | [Merge the epic into dev (full CI, seam, Q4)](cards/S6.md) | - | worker | - | - | todo | S5 | - |  | - | 4h | seam review, then Q4 |
 | S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | todo | S6 | - |  | - | 2h | after the dev deploy |
-| L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | worker-hard | - | - | todo | S4 | - |  | - | 1h | worker slot; manager commits its files |
+| L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | worker-hard | - | claude-worker | done | S4 | - |  | 2026-12-02T17:00-08:00 | 1h | notes/CP2.md: O3 dropped |
 | O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | done | - | - |  | - | - | done 2026-12-02 (dashboard 20%) |
 | O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | owner | S1R | - |  | - | - | owner: cut the next release (carries everything on dev since the last release) |
 | O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
-| O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | blocked | L2 | - |  | - | - | owner when L2 done, or dropped |
+| O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | dropped | L2 | - |  | - | - | dropped at CP2 (no rule cuts bulk traffic without cutting real downloaders) |
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
 | O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | O4 | - |  | - | - | 24 h after O4's deploy |
 | O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | done | S8 | - |  | - | - | read 1 recorded; cut decision at CP4 |
 | S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
 | O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | blocked | - | - |  | - | - | waits D1; read 2026-12-04 06:00 UTC |
+| S10 | [#2656 fix candidate: signed S3 requests bypass the cache](cards/S10.md) | - | worker-hard | - | claude-worker | active | - | - |  | 2026-12-02T17:07-08:00 | 2h | dispatch when a worker slot frees |
 
 ## Questions
 
@@ -108,6 +109,9 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | closed |
 | a5e242f9fd50cb562 | impl-S4 | claude-worker | Opus xhigh | S4 | 2026-12-02T15:30-08:00 | closed |
 | a405b73c72531eae2 | impl-S8 | claude-worker | Sonnet xhigh | S8 | 2026-12-02T15:42-08:00 | closed |
-| aafacfa7a5370233a | lead-S2 | claude-opus | Opus xhigh | S2 | 2026-12-02T15:42-08:00 | running |
+| aafacfa7a5370233a | lead-S2 | claude-opus | Opus xhigh | S2 | 2026-12-02T15:42-08:00 | reported |
 | a6b875ff8afa0f90e | impl-S1E | claude-worker | Opus xhigh | S1E | 2026-12-02T16:03-08:00 | reported |
 | ac78720ca550aec0b | impl-S2A | claude-worker | Opus xhigh | S2A | 2026-12-02T16:05-08:00 | closed |
+| a6f64dce75aec1441 | lead-L1a | claude-worker | Opus xhigh | L1a | 2026-12-02T17:00-08:00 | closed |
+| aaf625b49550b57b5 | lead-L2 | claude-worker | Opus xhigh | L2 | 2026-12-02T17:00-08:00 | closed |
+| a6a9065c25d5fade2 | impl-S10 | claude-worker | Opus xhigh | S10 | 2026-12-02T17:07-08:00 | running |
