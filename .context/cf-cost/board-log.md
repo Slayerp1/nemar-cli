@@ -37,6 +37,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T17:06-08:00 | L2 patch notes: S9 logs head-cache and diagnostic GET status; new S10 (signed S3 requests with cache no-store) runs independently and ships with S9; O2 adds S4 queries 1-2 for R13; one hypothesis comment on #2656 authorized | lead |  |
 | 2026-12-02T17:08-08:00 | L1a patch notes: S2C may merge today; if D1 fails after it merged, conditional S11 (docs PR) accepts ADR 0150 with O7's reading; S2C and S9 share fileOrIndexHandler (second to merge takes origin/dev); S5 layer order per ADR 0150 (memo, index, per-path cache, scan); L1 no longer touches S2C | lead |  |
 | 2026-12-02T17:21-08:00 | S10 review round 1 (PR #2678): widen to lockObjectKeys and headArchiveKey (same no-store path; lockObjectKeys reads x-amz-version-id, so a cached HEAD is wrong regardless of #2656); pinned by test and a grep for plain fetch(signed) | lead |  |
+| 2026-12-02T17:30-08:00 | S10 gate narrowed: only fetchS3Object, lockObjectKeys and headArchiveKey must use the no-store helper; other signed calls in s3.ts (PUT, POST, list, bucket, .json) stay, since a PUT would store the added Cache-Control | lead |  |
 
 ## Log
 
@@ -89,3 +90,22 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T17:21-08:00 | PR 2678 r1: code ready (1 scope gap), tests ready-with-fixes (compat-date pin, recorder); lead widened S10 (b970969d); fix round sent |
 | 2026-12-02T17:28-08:00 | merged PR 2668 (S1E) as 23b5da4e; O1 release now carries S1R, S1 and S1E |
 | 2026-12-02T17:28-08:00 | dispatched S9 (claude-worker, Opus xhigh) |
+| 2026-12-02T17:30-08:00 | S10 r1 fixes at c36c0a2f (7 pass, revert checks ok); acceptance grep conflicts with scope (12 out-of-scope lines), lead asked to narrow; r2 delta review dispatched |
+| 2026-12-02T17:39-08:00 | S10 final fix at 1b227f4b (206 pass, revert check ok); review record posted; CI monitored |
+| 2026-12-02T17:40-08:00 | tick: S2C, S9 active; S10 in CI |
+| 2026-12-02T17:41-08:00 | S9 reported PR 2682 (head 4196623e): 8 pass; deviation accepted (one expected entry in server-errors.test.ts case (a), forced by the decided design); r1 panel dispatched |
+| 2026-12-02T17:43-08:00 | S2C reported PR 2684 (head 6c95543e): scope ok; 227 pass across acceptance suites; r1 panel dispatched |
+| 2026-12-02T17:50-08:00 | merged PR 2678 (S10) after r2 and 21/21 checks |
+| 2026-12-02T17:51-08:00 | PR 2682 r1: code ready-with-fixes (no GET deadline), tests ready-with-fixes; 7 findings accepted; fix round sent with merge of origin/dev (S10) |
+| 2026-12-02T17:57-08:00 | PR 2684 r1: code ready (2 suggestions), tests ready-with-fixes (ETag key unguarded by tests); 7 items accepted, no change to key composition; fix round sent |
+| 2026-12-02T18:01-08:00 | S9 r1 fixes at fcaad758 (53 pass, revert checks ok); r2 delta review dispatched |
+| 2026-12-02T18:05-08:00 | S2C r1 fixes at 438e55bc (233 pass; 3 new revert checks); deviation accepted (sweep count 861 = git + stored annex); r2 delta review dispatched |
+| 2026-12-02T18:07-08:00 | S9 r2 delta: ready (235 pass); 4 low items sent as final polish, no further review |
+| 2026-12-02T18:10-08:00 | S9 final polish at 44dbddf5 (53 pass); review record posted; CI monitored |
+| 2026-12-02T18:11-08:00 | tick: S2C r2 delta review running; S9 in CI |
+| 2026-12-02T18:12-08:00 | S2C r2 delta: ready (209 pass; mutants verified); NFC/NFD escape nit sent |
+| 2026-12-02T18:13-08:00 | S2C nit at e894c97e (ASCII-only test file); review record posted; CI monitored |
+| 2026-12-02T18:18-08:00 | PR 2684 CI: e2e-sandbox failed on 'nemar dataset validate works on valid BIDS dataset' (60 s timeout), unrelated to the diff; one rerun of failed jobs per runbook |
+| 2026-12-02T18:23-08:00 | merged PR 2682 (S9) after r2 and 21/21 checks |
+| 2026-12-02T18:23-08:00 | PR 2684: e2e-sandbox passed on the single rerun (flaky 60 s validate timeout, unrelated to diff); all checks green; merge after 10-minute spacing from 2682 |
+| 2026-12-02T18:33-08:00 | merged PR 2684 (S2C, per-path answer cache) as a1624a36; all of today's code steps are on dev |

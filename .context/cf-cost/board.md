@@ -19,8 +19,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Manager id | mba-claude-opus-cfcost |
 | State | running |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T17:09-08:00 |
-| Next tick | 2026-12-02T17:39-08:00 |
+| Last tick | 2026-12-02T18:11-08:00 |
+| Next tick | 2026-12-02T18:41-08:00 |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 60 | 37 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 60 | 49 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 10 | 1 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -68,8 +68,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | done | S4 | 2664 | r1 code+comments 12 fixed; r2 delta 8 + advisor A1-A8 fixed (final round) | 2026-12-02T15:42-08:00 | 1d | merged dce9d5ba (ADR 0150 proposed, owner-approved) |
 | L1a | [Fit S2C to ADR 0150 today](cards/L1a.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T17:00-08:00 | 45m | S2C fitted to ADR 0150 at 2f55dee8 |
 | L1 | [Lead CP1: open the epic after the D1 gate](cards/L1.md) | - | lead | - | - | todo | S2,S2A,O7 | - |  | - | 2h | after Q3 and Q3' answered, S2 merged, S2A done |
-| S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | claude-worker | active | S2,L1a | - |  | 2026-12-02T17:17-08:00 | 1d | when #2664 merges and L1a is done |
-| S9 | [#2656 diagnostics: S3 error code on a refused HEAD](cards/S9.md) | - | worker-hard | - | claude-worker | active | S1E | - |  | 2026-12-02T17:28-08:00 | 3h | after S1E merges |
+| S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | claude-worker | done | S2,L1a | 2684 | r1 code+errors+tests 7 fixed; r2 delta ready, 1 nit fixed | 2026-12-02T17:17-08:00 | 1d | merged a1624a36 |
+| S9 | [#2656 diagnostics: S3 error code on a refused HEAD](cards/S9.md) | - | worker-hard | - | claude-worker | done | S1E | 2682 | r1 code+errors+tests 7 fixed; r2 delta 4 low fixed | 2026-12-02T17:28-08:00 | 3h | merged |
 | S3 | [Epic phase 1: path index module (#2635)](cards/S3.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | base: epic branch |
 | S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | todo | S3,S2C | - |  | - | 1d | base: epic branch |
 | S6 | [Merge the epic into dev (full CI, seam, Q4)](cards/S6.md) | - | worker | - | - | todo | S5 | - |  | - | 4h | seam review, then Q4 |
@@ -84,7 +84,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | done | S8 | - |  | - | - | read 1 recorded; cut decision at CP4 |
 | S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
 | O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | blocked | - | - |  | - | - | waits D1; read 2026-12-04 06:00 UTC |
-| S10 | [#2656 fix candidate: signed S3 requests bypass the cache](cards/S10.md) | - | worker-hard | - | claude-worker | review | - | 2678 |  | 2026-12-02T17:07-08:00 | 2h | r1 fixes (lead widened: lockObjectKeys, headArchiveKey; compat pin) |
+| S10 | [#2656 fix candidate: signed S3 requests bypass the cache](cards/S10.md) | - | worker-hard | - | claude-worker | done | - | 2678 | r1 code+tests 5 fixed (scope widened); r2 delta: 1 fixed, 1 rejected (retentionConfirmed out of narrowed scope), 1 filed | 2026-12-02T17:07-08:00 | 2h | merged |
 | S11 | [Conditional: accept ADR 0150 after a failed D1 gate](cards/S11.md) | - | worker | - | - | todo | L1 | - |  | - | 30m | only if D1 fails and S2C merged; else dropped |
 
 ## Questions
@@ -115,6 +115,6 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | ac78720ca550aec0b | impl-S2A | claude-worker | Opus xhigh | S2A | 2026-12-02T16:05-08:00 | closed |
 | a6f64dce75aec1441 | lead-L1a | claude-worker | Opus xhigh | L1a | 2026-12-02T17:00-08:00 | closed |
 | aaf625b49550b57b5 | lead-L2 | claude-worker | Opus xhigh | L2 | 2026-12-02T17:00-08:00 | closed |
-| a6a9065c25d5fade2 | impl-S10 | claude-worker | Opus xhigh | S10 | 2026-12-02T17:07-08:00 | running |
-| a8339bda101432b4e | impl-S2C | claude-worker | Opus xhigh | S2C | 2026-12-02T17:17-08:00 | running |
-| a41fd499f53f40d01 | impl-S9 | claude-worker | Opus xhigh | S9 | 2026-12-02T17:28-08:00 | running |
+| a6a9065c25d5fade2 | impl-S10 | claude-worker | Opus xhigh | S10 | 2026-12-02T17:07-08:00 | closed |
+| a8339bda101432b4e | impl-S2C | claude-worker | Opus xhigh | S2C | 2026-12-02T17:17-08:00 | closed |
+| a41fd499f53f40d01 | impl-S9 | claude-worker | Opus xhigh | S9 | 2026-12-02T17:28-08:00 | closed |
