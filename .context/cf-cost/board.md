@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 30 | 14 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 30 | 16 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 5 | 0 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -61,25 +61,26 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | ID | Title | Wave | Tier | Needs | Slot | State | Depends | PR | Review | Started | Timebox | Next |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | done | - | 2639 | r1 code+tests 3 fixed 1 rejected | 2026-12-02T15:07-08:00 | 1h | merged b76e2ac8 |
-| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | review | - | 2640 | r1 code+tests 8 fixed 1 rejected 1 filed; r2 delta 3 fixed | 2026-12-02T15:07-08:00 | 2h | waiting on CI at 99d7ed43 |
-| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | - | todo | S1 | - |  | - | 1d | - |
+| S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | done | - | 2640 | r1 code+tests 8 fixed 1 rejected 1 filed; r2 delta 3 fixed | 2026-12-02T15:07-08:00 | 2h | merged b01b696f |
+| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | claude-worker | active | S1 | - |  | 2026-12-02T16:03-08:00 | 1d | - |
 | S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T15:30-08:00 | 4h | findings posted on 2636; stop condition: multi-dataset 503s |
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | claude-worker | done | - | - |  | 2026-12-02T15:42-08:00 | 2h | posted on 2638 |
-| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | active | S4 | - |  | 2026-12-02T15:42-08:00 | 1d | after S4; advisor review, then Q3 |
-| L1 | [Lead CP1: open the epic, fit S3 and S5 to the ADR](cards/L1.md) | - | lead | - | - | todo | S2 | - |  | - | 2h | after Q3 accept and S2 merged |
+| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | owner | S4 | - |  | 2026-12-02T15:42-08:00 | 1d | stopped: premise contradicted (scan ~1-5 ms of ~17-28 ms CPU on dominant traffic); lead ruling then Q3' |
+| L1 | [Lead CP1: open the epic, fit S3 and S5 to the ADR](cards/L1.md) | - | lead | - | - | todo | S2,S2A | - |  | - | 2h | after Q3 and Q3' answered, S2 merged, S2A done |
 | S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | L1 keeps or drops |
 | S3 | [Epic phase 1: path index module (#2635)](cards/S3.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | base: epic branch |
 | S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | todo | S3,S2C | - |  | - | 1d | base: epic branch |
 | S6 | [Merge the epic into dev (full CI, seam, Q4)](cards/S6.md) | - | worker | - | - | todo | S5 | - |  | - | 4h | seam review, then Q4 |
 | S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | todo | S6 | - |  | - | 2h | after the dev deploy |
-| L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | lead | - | - | todo | S4 | - |  | - | 1h | 503 issue filed (#2656, Q9); L2 decides O3 after S2 |
+| L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | lead | - | - | todo | S4 | - |  | - | 1h | held: lead busy with S2 ruling in the plan worktree |
 | O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | done | - | - |  | - | - | done 2026-12-02 (dashboard 20%) |
 | O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | owner | S1R | - |  | - | - | owner: cut the next release (carries everything on dev since the last release) |
 | O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
 | O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | blocked | L2 | - |  | - | - | owner when L2 done, or dropped |
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
 | O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | O4 | - |  | - | - | 24 h after O4's deploy |
-| O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | owner | S8 | - |  | - | - | owner reads for Q7 (evidence/S8-workers-ai.md, Owner reads) |
+| O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | done | S8 | - |  | - | - | read 1 recorded; cut decision at CP4 |
+| S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | - | todo | - | - |  | - | 4h | lead ruling 2026-12-02 |
 
 ## Questions
 
@@ -88,8 +89,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Q1 | S1R | Production Workers Logs head sampling rate for nemar-api? 0.1: a 53.5M-request day ingests ~8 GB vs ~16 GB at 0.2; both pass the gate; 5xx kept unsampled by S1 | 0.1 (Recommended) / 0.2 / Keep 1.0 (no sampling) | none | 2026-12-03T12:00 | closed | 0.2 (owner, 2026-12-02T14:49-08:00) |
 | Q2 | - | Workers AI ($14.14 in November) is in no sub-issue of #2633. Add one? | File a fourth sub-issue to measure and cut it (Recommended) / Leave Workers AI out of this plan | none | 2026-12-09T17:00 | closed | Filed as sub-issue #2638 under #2633; add it to the plan (owner, 2026-12-02T14:49-08:00) |
 | Q9 | - | S4 found intermittent 503s on data.nemar.org (signed S3 HEAD refused on existing objects, 5+ datasets). L2 decides the follow-up but waits behind S2 (about a day) on the one lead slot. File S4's proposed issue now? | File it now (Recommended) / Let L2 decide after S2 | none | 2026-12-03T12:00 | closed | File it now (owner, 2026-12-02T15:44) (owner, 2026-12-02T15:44-08:00) |
-| Q7 | - | Workers AI reads for #2638 (evidence/S8-workers-ai.md, Owner reads 1-8): who reads them? | Manager drives the dashboard reads in Chrome (Recommended) / Owner reads them | none | 2026-12-04T12:00 | open |  |
-| Q10 | - | S8 flag: search text and dataset text (incl. private datasets since 2026-11-18) are sent to Workers AI for embedding and reranking; accept? | Accept, Cloudflare first-party on our account (Recommended) / Stop embedding private datasets' text | none | 2026-12-04T12:00 | open |  |
+| Q7 | - | Workers AI reads for #2638 (evidence/S8-workers-ai.md, Owner reads 1-8): who reads them? | Manager drives the dashboard reads in Chrome (Recommended) / Owner reads them | none | 2026-12-04T12:00 | closed | manager drives the reads in Chrome (owner, 2026-12-02T15:57) (owner, 2026-12-02T15:57-08:00) |
+| Q10 | - | S8 flag: search text and dataset text (incl. private datasets since 2026-11-18) are sent to Workers AI for embedding and reranking; accept? | Accept, Cloudflare first-party on our account (Recommended) / Stop embedding private datasets' text | none | 2026-12-04T12:00 | closed | accept as is (owner, 2026-12-02T15:57) (owner, 2026-12-02T15:57-08:00) |
 
 ## Proposals
 
@@ -101,7 +102,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Agent | Role | Slot | Model | Step | Started | State |
 |---|---|---|---|---|---|---|
 | a101c4529ffd81185 | impl-S1R | claude-worker | Sonnet xhigh | S1R | 2026-12-02T15:07-08:00 | closed |
-| aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | reported |
+| aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | closed |
 | a5e242f9fd50cb562 | impl-S4 | claude-worker | Opus xhigh | S4 | 2026-12-02T15:30-08:00 | closed |
 | a405b73c72531eae2 | impl-S8 | claude-worker | Sonnet xhigh | S8 | 2026-12-02T15:42-08:00 | closed |
-| aafacfa7a5370233a | lead-S2 | claude-opus | Opus xhigh | S2 | 2026-12-02T15:42-08:00 | running |
+| aafacfa7a5370233a | lead-S2 | claude-opus | Opus xhigh | S2 | 2026-12-02T15:42-08:00 | stopped-premise |
+| a6b875ff8afa0f90e | impl-S1E | claude-worker | Opus xhigh | S1E | 2026-12-02T16:03-08:00 | running |

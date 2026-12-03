@@ -24,6 +24,9 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:39-08:00 | S1 review round 2 (PR #2640): accept the mail.ts comment fix in this PR (comment only; it names redactSecretPaths and its two callers); scope widened in cards/S1.md | lead |  |
 | 2026-12-02T15:41-08:00 | S4 stop condition: signed S3 HEAD 403 -> 503 on nm000254 (63/101 probes), on003825, on004587, on006923, on005810; objects exist (anonymous HEAD 200); production main 9db9fdda (0.10.67) lacks 0319bf5b; owner notified; L2 decides the issue | manager |  |
 | 2026-12-02T15:44-08:00 | Q9: owner chose to file S4's 503 issue now; filed #2656. L2 still decides O3 (bulk client) after S2 | owner |  |
+| 2026-12-02T15:57-08:00 | Q7: manager reads the Workers AI dashboard in Chrome (read-only); Q10: sending search and dataset text (incl. private) to Workers AI accepted | owner |  |
+| 2026-12-02T15:58-08:00 | O6 read 1 (manager, Chrome, per Q7): 30 d reranker 1.29M neurons / 4.57B tokens, embeddings 5.72k; 24 h reranker 24.67k neurons / 87.3M tokens; reranker 99.6%, ~$4.90/month at the current rate (computed); posted on 2638 | manager |  |
+| 2026-12-02T16:04-08:00 | S2 stop ruled: resume with a tail-only expected effect (scan 1-5 ms of ~17 ms on nm000229; tail still scan-bound); S2C stays kept (73.9%); new S2A attributes the ~15 ms floor locally; L1 waits for S2A and Q3'; Q3' (owner) proposes #2635's acceptance as billed CPU/request <= 50% and P99 <= 30% of the post-S1 baseline (O2 now reads it) | lead |  |
 
 ## Log
 
@@ -48,3 +51,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:44-08:00 | filed #2656 (signed S3 HEAD 403 -> 503) on owner answer Q9 |
 | 2026-12-02T15:51-08:00 | S8 reported; evidence gate failed (credential grep matches 'Authorization: Bearer $CF_ANALYTICS_TOKEN' placeholders at lines 85, 95); sent back to impl-S8 in the same round; flag for owner: search text and private datasets' text go to Workers AI |
 | 2026-12-02T15:52-08:00 | S8 done: evidence passes gates after one send-back; posted on 2638; O6 to owner; Q7 and Q10 asked |
+| 2026-12-02T15:58-08:00 | O6 done by manager (Q7): Workers AI read 1 recorded and posted on 2638 |
+| 2026-12-02T16:02-08:00 | S2 stopped on stop condition (measurement contradicts premise): nm000229 scan 1-2 ms in workerd vs 17.3 ms mean CPU; index cuts tail only; bench commit 8cee8a55 local; S2C kept by rule (73.9% >= 30%); escalated to lead |
+| 2026-12-02T16:03-08:00 | merged PR 2640 (S1) as b01b696f after 2 review rounds and 20/20 checks; S1E now ready |
+| 2026-12-02T16:03-08:00 | dispatched S1E (claude-worker, Opus xhigh); L2 held until the lead's S2 ruling returns (same plan worktree) |
