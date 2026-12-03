@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 100 | 63 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 100 | 64 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 10 | 1 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -67,23 +67,23 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | claude-worker | done | - | - |  | 2026-12-02T15:42-08:00 | 2h | posted on 2638 |
 | S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | done | S4 | 2664 | r1 code+comments 12 fixed; r2 delta 8 + advisor A1-A8 fixed (final round) | 2026-12-02T15:42-08:00 | 1d | merged dce9d5ba (ADR 0150 proposed, owner-approved) |
 | L1a | [Fit S2C to ADR 0150 today](cards/L1a.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T17:00-08:00 | 45m | S2C fitted to ADR 0150 at 2f55dee8 |
-| L1 | [Lead CP1: open the epic after the D1 gate](cards/L1.md) | - | lead | - | - | todo | S2,S2A,O7 | - |  | - | 2h | after Q3 and Q3' answered, S2 merged, S2A done |
+| L1 | [Lead CP1: open the epic after the D1 gate](cards/L1.md) | - | lead | - | - | done | S2,S2A,O7 | - |  | - | 2h | CP1 note: index dropped, S11 runs |
 | S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | claude-worker | done | S2,L1a | 2684 | r1 code+errors+tests 7 fixed; r2 delta ready, 1 nit fixed | 2026-12-02T17:17-08:00 | 1d | merged a1624a36 |
 | S9 | [#2656 diagnostics: S3 error code on a refused HEAD](cards/S9.md) | - | worker-hard | - | claude-worker | done | S1E | 2682 | r1 code+errors+tests 7 fixed; r2 delta 4 low fixed | 2026-12-02T17:28-08:00 | 3h | merged |
-| S3 | [Epic phase 1: path index module (#2635)](cards/S3.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | base: epic branch |
-| S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | todo | S3,S2C | - |  | - | 1d | base: epic branch |
-| S6 | [Merge the epic into dev (full CI, seam, Q4)](cards/S6.md) | - | worker | - | - | todo | S5 | - |  | - | 4h | seam review, then Q4 |
-| S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | todo | S6 | - |  | - | 2h | after the dev deploy |
+| S3 | [Epic phase 1: path index module (#2635)](cards/S3.md) | - | worker-hard | - | - | dropped | L1 | - |  | - | 1d | D1 gate failed (CP1) |
+| S5 | [Epic phase 2: file route reads the index (#2635)](cards/S5.md) | - | worker-hard | - | - | dropped | S3,S2C | - |  | - | 1d | D1 gate failed (CP1) |
+| S6 | [Merge the epic into dev (full CI, seam, Q4)](cards/S6.md) | - | worker | - | - | dropped | S5 | - |  | - | 4h | D1 gate failed (CP1) |
+| S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | dropped | S6 | - |  | - | 2h | D1 gate failed (CP1) |
 | L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | worker-hard | - | claude-worker | done | S4 | - |  | 2026-12-02T17:00-08:00 | 1h | notes/CP2.md: O3 dropped |
 | O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | done | - | - |  | - | - | done 2026-12-02 (dashboard 20%) |
 | O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | done | S1R | - | seam main..dev r1 (fixed in #2695) + delta #2697 r1 7 fixed, r2 clean | 2026-12-02T19:24-08:00 | - | changelog PR (worker) + seam review main..dev@139dbc27 running |
 | O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
 | O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | dropped | L2 | - |  | - | - | dropped at CP2 (no rule cuts bulk traffic without cutting real downloaders) |
-| O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
+| O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | dropped | S7 | - |  | - | - | D1 gate failed (CP1) |
 | O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | O4 | - |  | - | - | 24 h after O4's deploy |
 | O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | done | S8 | - |  | - | - | read 1 recorded; cut decision at CP4 |
 | S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
-| O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | blocked | - | - |  | - | - | waits D1; read 2026-12-04 06:00 UTC |
+| O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | done | - | - |  | - | - | 25.9% <30%: gate failed (notes/CP1.md) |
 | S10 | [#2656 fix candidate: signed S3 requests bypass the cache](cards/S10.md) | - | worker-hard | - | claude-worker | done | - | 2678 | r1 code+tests 5 fixed (scope widened); r2 delta: 1 fixed, 1 rejected (retentionConfirmed out of narrowed scope), 1 filed | 2026-12-02T17:07-08:00 | 2h | merged |
 | S11 | [Conditional: accept ADR 0150 after a failed D1 gate](cards/S11.md) | - | worker | - | - | todo | L1 | - |  | - | 30m | only if D1 fails and S2C merged; else dropped |
 

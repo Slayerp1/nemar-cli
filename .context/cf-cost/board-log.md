@@ -41,6 +41,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T19:23-08:00 | Owner (2026-12-02 ~18:40 PST): cut the release now with a seam review (pr-review-toolkit) and finish the remaining jobs in this session | owner |  |
 | 2026-12-02T20:41-08:00 | Owner: D1 index gate reads the full UTC day 2026-12-02 (pre-release; 20% sampling only in its last hour) now, instead of 2026-12-03, because the release changes the measured CPU | owner |  |
 | 2026-12-02T21:56-08:00 | Owner: Agents today raised to 100; push must not require the aws CLI: read the bucket annex-uuid marker natively (signed HTTPS), reducing user burden | owner |  |
+| 2026-12-03T00:19-08:00 | D1 gate failed (25.9% vs 30%, notes/CP1.md): no path index; S3, S5, S6, S7, O4 dropped; S11 dispatched to accept ADR 0150 | lead |  |
 
 ## Log
 
@@ -129,3 +130,4 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T22:39-08:00 | #2697 r1 fixes pushed (57a16fca, 7 findings fixed, 1 rejected); r2 delta reviewer dispatched |
 | 2026-12-02T23:10-08:00 | #2697 r2 delta clean; unit-pure 6/6 flaky (repull-pipeline-run:374, unrelated) passed on one rerun; squash-merged c4eedeb6 06:59Z; release PR #2703 (dev->main, 0.10.68-dev65) opened, CI running |
 | 2026-12-02T23:41-08:00 | v0.10.68 released 07:28Z (#2703, tag 89fc5fe8): npm 0.10.68, Deploy Backend ok, /health 0.10.68 ok, /compute/open false/false, sync-dev ok, release notes = changelog; main Tests shard 2/6 flaky (tapis-client:2225) rerun; triage notified. O2 3-day reads due 2026-12-06 |
+| 2026-12-03T00:19-08:00 | O7 read (Dec 2 UTC): gate 25.9% < 30%, failed; index steps dropped; S11 next |
