@@ -27,6 +27,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T15:57-08:00 | Q7: manager reads the Workers AI dashboard in Chrome (read-only); Q10: sending search and dataset text (incl. private) to Workers AI accepted | owner |  |
 | 2026-12-02T15:58-08:00 | O6 read 1 (manager, Chrome, per Q7): 30 d reranker 1.29M neurons / 4.57B tokens, embeddings 5.72k; 24 h reranker 24.67k neurons / 87.3M tokens; reranker 99.6%, ~$4.90/month at the current rate (computed); posted on 2638 | manager |  |
 | 2026-12-02T16:04-08:00 | S2 stop ruled: resume with a tail-only expected effect (scan 1-5 ms of ~17 ms on nm000229; tail still scan-bound); S2C stays kept (73.9%); new S2A attributes the ~15 ms floor locally; L1 waits for S2A and Q3'; Q3' (owner) proposes #2635's acceptance as billed CPU/request <= 50% and P99 <= 30% of the post-S1 baseline (O2 now reads it) | lead |  |
+| 2026-12-02T16:37-08:00 | Owner query (manager, Chrome, per owner OK): 24 h data.nemar.org avg 76.87 / median 24 / p90 212 ms CPU, sum 73.0M ms; nm00* 64%, on00* 36% (avg 120, p90 341); nm000229 1% (median 6, avg 16.5). Billed CPU is the tail across many datasets; supports the index and per-path cache; recorded in evidence/S2A | manager |  |
 
 ## Log
 

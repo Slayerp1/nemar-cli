@@ -149,3 +149,17 @@ Then compare nm000229's Median with its Average, as in the previous section.
   Hono and aws4fetch claim a sample only when no application frame is on its stack; native frames pass to their caller; `(program)` and native frames with no JavaScript caller are "runtime native"; module evaluation's window is all start-up.
 - **Not run.** Nothing reached production, staging or any NEMAR host; the full test suite was not run (not run, would check: the full suite, because it is the integration gate; this card changes no code).
   Every temporary file, the manifest included, lived under the worktree's `.tmp-cfcost/` and was deleted.
+
+## Owner query result (read by the manager in the dashboard, 2026-12-02 ~16:40 PST, at the owner's request)
+
+nemar-api Observability, Query builder, Last 24 hours, invocation events filtered by `$workers.event.request.url` prefix; `$workers.cpuTimeMs`.
+Logs were sampled at 100% until about 15:00 PST and 20% after, so counts and sums mix both rates; averages, medians and P90 stand, and the shares below are ratios of sums over the same window (all values measured unless marked computed).
+
+| Prefix | Count | Avg ms | Median ms | P90 ms | Sum ms | Share of data.nemar.org CPU (computed) |
+|---|---|---|---|---|---|---|
+| `https://data.nemar.org/` | 949,550 | 76.87 | 24 | 212 | 72,989,796 | 100% |
+| `https://data.nemar.org/nm00` | 725,063 | 64.85 | 21 | 186 | 47,018,787 | 64.4% |
+| `https://data.nemar.org/on00` | 215,666 | 120 | 44 | 341 | 25,952,773 | 35.6% |
+| `https://data.nemar.org/nm000229/` | 44,551 | 16.52 | 6 | 46 | 736,092 | 1.0% |
+
+Reading: the mean is about 3.2 times the median on data.nemar.org (computed), so billed CPU is carried by the tail, spread across many datasets, not by nm000229 or ASN 45102 (1% of CPU). nm000229's own median (6 ms) is close to S2A's local warm figure, so isolate start-up is not the main cost there.
