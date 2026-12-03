@@ -96,7 +96,8 @@ Each step has one card in `cards/`, dispatched verbatim; the board's Steps table
 | S4 | The bulk client and its share are named, a decision is recommended, the nm000254 503s are explained, S2's inputs are measured, and exact owner steps exist for any rule | findings with five sections, measured counts, no IP or credential | none | worker-hard | 4h | none (read-only) |
 | S8 | Workers AI call sites are listed and the owner has exact reads to attribute the spend | findings with four sections | none | worker | 2h | none (read-only) |
 | S2 | A proposed ADR decides the layers (per-path cache, index), keeps I1 to I16, and carries measured costs | ADR index test; I1 to I16 present; S2C outcome stated; advisor design review; Q3 | S4 | lead | 1d | dev |
-| L1 | The epic exists; S2C kept or dropped; S2C, S3, S5 and O4 match the ADR | `card` passes on the four; epic branch exists | S2 | lead | 2h | plan branch |
+| S2A | A measured breakdown says where a data-file 302's CPU goes outside the scan, start-up included, with the owner's per-dataset CPU query | evidence with five sections, measured per-group CPU | none | worker-hard | 4h | none (local) |
+| L1 | The epic exists; S2C kept or dropped; S2C, S3, S5 and O4 match the ADR | `card` passes on the four; epic branch exists | S2, S2A, Q3' | lead | 2h | plan branch |
 | S2C | Repeated file requests in a data center are answered from a per-path Cache API entry, responses identical | no existing test edited; differential route tests; gate, freshness and `latest` tests | L1 | worker-hard | 1d | dev |
 | S3 | A module builds, stores and reads the path index, proven equal to `ResolvePathQuery`'s file answers | differential tests; build memory bound; build marker; bench thresholds | L1 | worker-hard | 1d | epic |
 | S5 | The file route answers file paths from the index; every response stays identical | no existing test edited; route differential tests; I11 and I13 tests | S3, S2C | worker-hard | 1d | epic |
@@ -188,6 +189,9 @@ Alternatives S2 must weigh in "Alternatives considered":
 - A whole-manifest memo per isolate (breaks I8 for the large manifests that cost the most).
 - Caching the plain-object HEAD per annex key for a short window (saves a subrequest, not CPU; an amendment to ADR 0095, so out of this ADR unless S2 argues it in).
 
+**Measured premise (S2, 2026-12-02; lead ruling the same day).** The scan dominates only the tail. For the dominant traffic (ASN 45102, 46% of data requests, 98.3% on nm000229, mean CPU 17.3 ms per S4), nm000229's 1,470-entry manifest scans in 1.07 to 1.99 ms under workerd, and the whole route on a memo hit costs 0.43 ms under Bun; about 15 ms per request is outside the scan and unexplained. Request-weighted over S4's top 30 datasets the scan is about 4.8 ms under workerd (computed). Large manifests remain scan-bound (on003825 27.5 to 32.6 ms, on006110 127 to 363 ms, 150,000 entries 188 to 226 ms), matching production's P90 and P99.
+So: S2 resumes with a tail-only expected effect; S2C stays kept (73.9% repeats); step S2A attributes the ~15 ms floor locally (start-up, middleware, rate limiter, gate, GC) and writes the owner's per-dataset CPU query; L1 opens the epic only after S2A and the owner's answer to Q3' (#2635's acceptance), so implementation effort follows the measured share of billed CPU the scan carries.
+
 **Order.** S2 waits for S4, whose sample gives requests per distinct path, the repeat share, the share of retries after a 503, and the traffic-weighted datasets whose manifests S2 checks for order.
 **Phases (epic-dev, after L1).** S2C, if kept, goes to `dev` beside the epic; S3 builds the index module without touching a route; S5 wires it into the file route; S6 merges the epic into `dev` after the full CI run and a seam review; S7 measures on staging after the dev deploy; O4 releases; O5 reads production.
 The epic branch is `feature/issue-2635-epic-path-index`: `.github/workflows/test.yml` runs pull-request CI only for bases matching `feature/issue-*-epic-*`, so another name would leave phase PRs with no checks.
@@ -217,7 +221,7 @@ Read dates follow a literal rule (runbook, "Releases and read dates"): the deplo
 
 | Step | The owner reads | Passes when |
 | --- | --- | --- |
-| O2 | the same pairs for the two full UTC days before the read date, after a release carrying S1 and S1E; Analytics Engine data points per day; whether an hourly cron's runs all appear (R1); the error query in `cards/O2.md` | GB per million requests at most one third of the baseline's, and a 5xx found by its ray id in `nemar_api_errors` (or none occurred); the R7 projection decides whether Q8 is asked |
+| O2 | the same pairs for the two full UTC days before the read date, after a release carrying S1 and S1E; Metrics CPU median, P90, P99 and billed CPU ms per request (the post-S1 CPU baseline for O5); Analytics Engine data points per day; whether an hourly cron's runs all appear (R1); the error query in `cards/O2.md` | GB per million requests at most one third of the baseline's, and a 5xx found by its ray id in `nemar_api_errors` (or none occurred); the R7 projection decides whether Q8 is asked |
 | O5 | Billing's Workers CPU ms and requests for the full UTC day before the read date; Metrics CPU median, P90, P99, invocations, memory, exceeded counts | billed CPU ms per request under 15 (November: about 103, computed), with invocations 0.5 to 2 times 995k; #2635 closes when its own median under 5 ms and P90 under 20 ms also hold |
 | O6 | S8's reads | informational: the CP4 decision on #2638 |
 | CP4 | the December cycle so far, per product | informational: the closing note on #2633 |
@@ -238,6 +242,7 @@ Asked later by the manager, text fixed in `runbook.md`, each with default none:
 - **Q4** (S6): approve the epic merge into `dev`.
 - **Q5, Q6, Q7** (O2, O5, O6): the numbers read.
 - **Q8** (only if O2's R7 projection exceeds 25 GB): keep 0.2, lower the rate, or invocation logs off with a compact line.
+- **Q3'** (asked with Q3, 2026-12-02; changes an owner-approved gate): #2635's acceptance (CPU median under 5 ms, P90 under 20 ms) assumed the scan dominated every request; S2 measured it at 1 to 5 ms of the dominant traffic's ~17 ms. Options: (A, Recommended) #2635 passes when billed CPU ms per request is at most 50% of the post-S1 baseline (O2) and P99 at most 30% of the post-S1 baseline P99, at comparable traffic, with median and P90 reported; the ~15 ms floor becomes its own issue from S2A's evidence. (B) Keep the 5 ms median; #2635 then stays open until a fix for the floor lands, outside this epic. (C) Hold the index epic until S2A and the owner's per-dataset reading show the scan's share of billed CPU, then decide.
 
 ## 5. Budget and capacity
 
