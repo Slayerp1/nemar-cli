@@ -38,6 +38,9 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T17:08-08:00 | L1a patch notes: S2C may merge today; if D1 fails after it merged, conditional S11 (docs PR) accepts ADR 0150 with O7's reading; S2C and S9 share fileOrIndexHandler (second to merge takes origin/dev); S5 layer order per ADR 0150 (memo, index, per-path cache, scan); L1 no longer touches S2C | lead |  |
 | 2026-12-02T17:21-08:00 | S10 review round 1 (PR #2678): widen to lockObjectKeys and headArchiveKey (same no-store path; lockObjectKeys reads x-amz-version-id, so a cached HEAD is wrong regardless of #2656); pinned by test and a grep for plain fetch(signed) | lead |  |
 | 2026-12-02T17:30-08:00 | S10 gate narrowed: only fetchS3Object, lockObjectKeys and headArchiveKey must use the no-store helper; other signed calls in s3.ts (PUT, POST, list, bucket, .json) stay, since a PUT would store the added Cache-Control | lead |  |
+| 2026-12-02T19:23-08:00 | Owner (2026-12-02 ~18:40 PST): cut the release now with a seam review (pr-review-toolkit) and finish the remaining jobs in this session | owner |  |
+| 2026-12-02T20:41-08:00 | Owner: D1 index gate reads the full UTC day 2026-12-02 (pre-release; 20% sampling only in its last hour) now, instead of 2026-12-03, because the release changes the measured CPU | owner |  |
+| 2026-12-02T21:56-08:00 | Owner: Agents today raised to 100; push must not require the aws CLI: read the bucket annex-uuid marker natively (signed HTTPS), reducing user burden | owner |  |
 
 ## Log
 
@@ -111,3 +114,18 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T18:33-08:00 | merged PR 2684 (S2C, per-path answer cache) as a1624a36; all of today's code steps are on dev |
 | 2026-12-02T18:34-08:00 | filed the CPU-floor issue authorized by Q3' option A |
 | 2026-12-02T18:34-08:00 | pausing: every remaining step waits on the owner (O1 release) or a date (O7 reads the 2026-12-03 UTC day from 2026-12-04 06:00 UTC; O2 three days after the release) |
+| 2026-12-02T19:23-08:00 | O1 started: changelog PR for 0.10.68 (worker), then seam review (promotion main..dev), then release PR |
+| 2026-12-02T19:24-08:00 | seam review (promotion, main..dev at 139dbc27) dispatched in parallel with the changelog worker |
+| 2026-12-02T19:32-08:00 | changelog PR 2690 (head 9dfd8a07; d1-check OK: 167 migrations replayed, catalog matches); one docs reviewer dispatched; operator items surfaced: GPU runner re-registration (#2587), fork-mirror environment + MIRROR_PR_TOKEN (#2631) |
+| 2026-12-02T20:44-08:00 | merged changelog PR 2690 as 106ca6f4; seam-fix PR in progress; gate read waits on Chrome |
+| 2026-12-02T20:54-08:00 | seam-fix PR 2695 (head 90a31a67, ADR 0151, Fixes #2651); r1 panel dispatched |
+| 2026-12-02T21:00-08:00 | PR 2695 r1: code ready-with-fixes (blob3 must redact the decoded c.req.path), docs ready (5 low); fix round sent |
+| 2026-12-02T21:05-08:00 | PR 2695 fixes at dbe2b8bc (290 pass; revert checks fail the new test); review record posted; CI monitored |
+| 2026-12-02T21:21-08:00 | PR 2695 CI: integration-dev shard 3/6 exit 1 with 821 pass, 0 fail, 1 error (cli.test logout exit 143 retried and passed); unrelated to the diff; one rerun |
+| 2026-12-02T21:31-08:00 | merged 2695 as e511248e (integration shard flake passed on rerun); dev gained #2686, #2689 after the seam review and changelog: delta seam review + late changelog entries dispatched |
+| 2026-12-02T21:44-08:00 | delta seam: ship with fixes; late changelog PR 2696; fixing ADR 0118 amendment for /compute/open and the aws push prerequisite in a small fix PR before promotion |
+| 2026-12-02T21:58-08:00 | triage loop stopped and holding dev merges until v0.10.68 is tagged; #2694 (4cc42829) landed after the delta seam review: folded into #2697 (merge dev, native marker read for every caller, changelog line) and its reviews |
+| 2026-12-02T22:16-08:00 | #2697 reworked (native SigV4 marker read, aws prereq reverted, #2694 in changelog), head 220ff940 verified; r1 code+errors and tests reviewers dispatched |
+| 2026-12-02T22:39-08:00 | #2697 r1 fixes pushed (57a16fca, 7 findings fixed, 1 rejected); r2 delta reviewer dispatched |
+| 2026-12-02T23:10-08:00 | #2697 r2 delta clean; unit-pure 6/6 flaky (repull-pipeline-run:374, unrelated) passed on one rerun; squash-merged c4eedeb6 06:59Z; release PR #2703 (dev->main, 0.10.68-dev65) opened, CI running |
+| 2026-12-02T23:41-08:00 | v0.10.68 released 07:28Z (#2703, tag 89fc5fe8): npm 0.10.68, Deploy Backend ok, /health 0.10.68 ok, /compute/open false/false, sync-dev ok, release notes = changelog; main Tests shard 2/6 flaky (tapis-client:2225) rerun; triage notified. O2 3-day reads due 2026-12-06 |

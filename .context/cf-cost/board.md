@@ -17,10 +17,10 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Repo | nemarOrg/nemar-cli |
 | Integration branch | dev |
 | Manager id | mba-claude-opus-cfcost |
-| State | paused |
+| State | running |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T18:34-08:00 |
-| Next tick | - |
+| Last tick | 2026-12-02T19:23-08:00 |
+| Next tick | 2026-12-02T19:53-08:00 |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 60 | 49 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 100 | 63 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 10 | 1 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -76,7 +76,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S7 | [Measure index answers on staging, read-only](cards/S7.md) | - | worker | - | - | todo | S6 | - |  | - | 2h | after the dev deploy |
 | L2 | [Lead CP2: owner steps from S4's findings](cards/L2.md) | - | worker-hard | - | claude-worker | done | S4 | - |  | 2026-12-02T17:00-08:00 | 1h | notes/CP2.md: O3 dropped |
 | O0 | [Owner, optional: Q1 rate in the dashboard now](cards/O0.md) | - | worker | - | - | done | - | - |  | - | - | done 2026-12-02 (dashboard 20%) |
-| O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | owner | S1R | - |  | - | - | owner: cut the next release (carries everything on dev since the last release) |
+| O1 | [Owner: next release, which must carry S1R](cards/O1.md) | - | worker | - | - | done | S1R | - | seam main..dev r1 (fixed in #2695) + delta #2697 r1 7 fixed, r2 clean | 2026-12-02T19:24-08:00 | - | changelog PR (worker) + seam review main..dev@139dbc27 running |
 | O2 | [Owner: read logs and errors after O1 (Q5)](cards/O2.md) | - | worker | - | - | blocked | O1,S1,S1E | - |  | - | - | after a release carrying S1, S1E |
 | O3 | [Owner: data.nemar.org rule from S4, if any](cards/O3.md) | - | worker | - | - | dropped | L2 | - |  | - | - | dropped at CP2 (no rule cuts bulk traffic without cutting real downloaders) |
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
