@@ -30,6 +30,9 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:37-08:00 | Owner query (manager, Chrome, per owner OK): 24 h data.nemar.org avg 76.87 / median 24 / p90 212 ms CPU, sum 73.0M ms; nm00* 64%, on00* 36% (avg 120, p90 341); nm000229 1% (median 6, avg 16.5). Billed CPU is the tail across many datasets; supports the index and per-path cache; recorded in evidence/S2A | manager |  |
 | 2026-12-02T16:39-08:00 | S1E review round 1 (PR #2668): in this PR A (export-line test), B (zarr and mcp onError reasons), C (annex-get-status), D (RESIDUALS), E (per-kind caps 120/5/20), F (privacy note, ray 64 and method 16 caps); filed: in-handler queue failure recording (email-outbox.ts) | lead |  |
 | 2026-12-02T16:48-08:00 | Advisor A3: .context/decisions/README.md wins over card S2: ADR 0150 merges proposed after Q3 and is accepted by the PR that completes it (S6, or S2C if the D1 gate fails). A1: D1 gate read by new owner step O7 on 2026-12-04; L1 waits for it. A4: S2C 256 KiB manifest floor if D2 says so. Q3, D1, D2, Q3' asked as one batch | lead |  |
+| 2026-12-02T16:52-08:00 | Owner answers 2026-12-02T16:52: Q3 approve ADR 0150 (merges proposed; accepted when the building PR merges); D1 index gate 30% over the full UTC day 2026-12-03; D2 per-path cache only for manifests >=256 KiB; Q3' option A (#2635 passes at billed CPU/request <=50% and P99 <=30% of the post-S1 baseline; the ~15 ms floor gets its own issue) | owner |  |
+| 2026-12-02T16:54-08:00 | Owner doubled the budget to get the work done today: Agents today 60, Advisor consults 10 | owner |  |
+| 2026-12-02T16:57-08:00 | Re-plan for today (owner: done today): L1 split; L1a fits S2C to ADR 0150 now; S2C depends on S2 and L1a only; L1 (epic, S3, S5, O4) stays behind O7 and D1; L1a and L2 retiered to worker-hard (same Opus xhigh) to run in claude-worker; new S9 (#2656 diagnostics) after S1E; O5 gate per Q3' A; floor issue authorized | lead |  |
 
 ## Log
 
@@ -67,3 +70,5 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:39-08:00 | PR 2668 r1: code+errors and tests ready-with-fixes; worker-entry-exports test fails (out of scope); out-of-scope/design items A-F to lead; in-scope fixes held for the same round |
 | 2026-12-02T16:40-08:00 | lead ruled S1E r1 (d487e01b, 2e3d684c): A-F accepted; filed #2672 (queue per-message recording); r1 fix round sent to impl-S1E |
 | 2026-12-02T16:41-08:00 | S2 r1 fixes at a10520ce (12/12 fixed, direction unchanged); r2 delta review and the runbook's advisor design review dispatched in parallel |
+| 2026-12-02T16:53-08:00 | Q3/D1/D2/Q3' answered by owner (approve; 30%; >=256 KiB; A); S2 final fix round sent (owner answers + advisor A1-A8 + delta r2 1-8) |
+| 2026-12-02T16:53-08:00 | S1E r1 fixes at ef5bacd1 (all gates pass, revert checks ok); r2 delta review dispatched; per-kind handler caps reading checked in review |
