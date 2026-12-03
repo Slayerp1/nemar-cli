@@ -52,6 +52,7 @@ It never deploys, never runs a migration, never changes a Cloudflare dashboard, 
 - One closing comment on each of #2634, #2635 and #2636 when its production gate passed, quoting the numbers; the manager closes those three issues. The owner closes #2633 and #2638.
 - The phase sub-issues of #2635 and the epic branch, created by the lead at L1 with `project:epic-dev`.
 - At most one new issue for a code cause of the nm000254 503s, filed by the lead at L2 from S4's proposed body, when the fix does not become a step of this plan.
+- One comment on #2656 with L2's zone-cache hypothesis and the plan's S9 (diagnostics) and S10 (cache bypass), posted by the manager from `notes/CP2.md`.
 - One issue per review finding the lead rules "filed" (code the pull request does not touch), filed by the manager with the finding and the ruling.
 - The CPU-floor issue the owner's Q3' answer (option A) calls for, filed by the manager under #2633 with S2A's evidence (start-up of about 72 ms per fresh isolate, Hono's route matchers built on the first request, four copies of zod, and the per-isolate request counter S2A proposes to measure isolate churn).
 
@@ -103,6 +104,7 @@ Each step has one card in `cards/`, dispatched verbatim; the board's Steps table
 | L1 | After the D1 gate: the epic exists and S3, S5 and O4 match ADR 0150, or the index steps are dropped | `card` passes on the three; epic branch exists | S2, S2A, O7 | lead | 2h | plan branch |
 | S9 | When S3 refuses the signed HEAD, the log line names S3's error code and request id (#2656); responses unchanged | diagnostic test with cap and throwing GET; revert checks | S1E | worker-hard | 3h | dev |
 | O7 | Owner: read the D1 index gate for 2026-12-03 | the gate ratio against D1's threshold; medians rise with manifest size | D1 answered | owner | - | - |
+| S10 | Signed S3 requests bypass Cloudflare's cache (#2656 fix candidate) | pin on `cache: "no-store"`; signature unchanged; revert check | none | worker-hard | 2h | dev |
 | S2C | Repeated file requests for manifests of at least 256 KiB are answered from a per-path Cache API entry, responses identical | no existing test edited; differential route tests; gate, freshness and `latest` tests | S2, L1a | worker-hard | 1d | dev |
 | S3 | A module builds, stores and reads the path index, proven equal to `ResolvePathQuery`'s file answers | differential tests; build memory bound; build marker; bench thresholds | L1 | worker-hard | 1d | epic |
 | S5 | The file route answers file paths from the index; every response stays identical | no existing test edited; route differential tests; I11 and I13 tests | S3, S2C | worker-hard | 1d | epic |
@@ -225,7 +227,7 @@ The index cannot be decided today (O7 reads the full UTC day 2026-12-03 from 202
 1. L1a now (fits S2C to ADR 0150 at #2664's head; worker slot, Opus xhigh).
 2. L2 now if a second worker slot is free, otherwise after L1a (both edit different files in the plan worktree and do not commit; the manager commits).
 3. S2C as soon as #2664 merges and L1a is done.
-4. S9 as soon as S1E merges.
+4. S9 as soon as S1E merges; S10 now, beside it (independent files); both ship in the second release, and S9's log line tells whether S10 fixed #2656.
 5. The manager files the CPU-floor issue (Q3' option A); the owner runs S2A's per-dataset query (`evidence/S2A-cpu-attribution.md`, "Owner query"), which also tells isolate churn from a per-request floor.
 6. Releases: O1 as soon as S1E merges (it carries S1R, S1 and S1E), and a second release when S2C and S9 merge; releases are cheap here (several a day).
 
