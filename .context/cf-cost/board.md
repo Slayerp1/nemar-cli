@@ -85,6 +85,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
 | O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | blocked | - | - |  | - | - | waits D1; read 2026-12-04 06:00 UTC |
 | S10 | [#2656 fix candidate: signed S3 requests bypass the cache](cards/S10.md) | - | worker-hard | - | claude-worker | active | - | - |  | 2026-12-02T17:07-08:00 | 2h | dispatch when a worker slot frees |
+| S11 | [Conditional: accept ADR 0150 after a failed D1 gate](cards/S11.md) | - | worker | - | - | todo | L1 | - |  | - | 30m | only if D1 fails and S2C merged; else dropped |
 
 ## Questions
 

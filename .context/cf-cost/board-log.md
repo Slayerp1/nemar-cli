@@ -35,6 +35,7 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:57-08:00 | Re-plan for today (owner: done today): L1 split; L1a fits S2C to ADR 0150 now; S2C depends on S2 and L1a only; L1 (epic, S3, S5, O4) stays behind O7 and D1; L1a and L2 retiered to worker-hard (same Opus xhigh) to run in claude-worker; new S9 (#2656 diagnostics) after S1E; O5 gate per Q3' A; floor issue authorized | lead |  |
 | 2026-12-02T16:59-08:00 | Owner raised claude-worker to 3 slots for 2026-12-02 | owner |  |
 | 2026-12-02T17:06-08:00 | L2 patch notes: S9 logs head-cache and diagnostic GET status; new S10 (signed S3 requests with cache no-store) runs independently and ships with S9; O2 adds S4 queries 1-2 for R13; one hypothesis comment on #2656 authorized | lead |  |
+| 2026-12-02T17:08-08:00 | L1a patch notes: S2C may merge today; if D1 fails after it merged, conditional S11 (docs PR) accepts ADR 0150 with O7's reading; S2C and S9 share fileOrIndexHandler (second to merge takes origin/dev); S5 layer order per ADR 0150 (memo, index, per-path cache, scan); L1 no longer touches S2C | lead |  |
 
 ## Log
 
