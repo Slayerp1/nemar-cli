@@ -19,8 +19,8 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Manager id | mba-claude-opus-cfcost |
 | State | running |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T15:38-08:00 |
-| Next tick | 2026-12-02T16:08-08:00 |
+| Last tick | 2026-12-02T16:05-08:00 |
+| Next tick | 2026-12-02T16:35-08:00 |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 30 | 16 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 30 | 23 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 5 | 0 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -62,10 +62,10 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1R | [Sample production logs at the Q1 rate (#2634)](cards/S1R.md) | - | worker | - | claude-worker | done | - | 2639 | r1 code+tests 3 fixed 1 rejected | 2026-12-02T15:07-08:00 | 1h | merged b76e2ac8 |
 | S1 | [Drop logger and reject lines (#2634)](cards/S1.md) | - | worker | - | claude-worker | done | - | 2640 | r1 code+tests 8 fixed 1 rejected 1 filed; r2 delta 3 fixed | 2026-12-02T15:07-08:00 | 2h | merged b01b696f |
-| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | claude-worker | active | S1 | - |  | 2026-12-02T16:03-08:00 | 1d | - |
+| S1E | [Record every 5xx and handler failure unsampled (#2634)](cards/S1E.md) | - | worker-hard | - | claude-worker | review | S1 | 2668 |  | 2026-12-02T16:03-08:00 | 1d | r1 panel code+errors, tests |
 | S4 | [Bulk client and nm000254 503s, read-only (#2636)](cards/S4.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T15:30-08:00 | 4h | findings posted on 2636; stop condition: multi-dataset 503s |
 | S8 | [Workers AI attribution, read-only (#2638)](cards/S8.md) | - | worker | - | claude-worker | done | - | - |  | 2026-12-02T15:42-08:00 | 2h | posted on 2638 |
-| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | owner | S4 | - |  | 2026-12-02T15:42-08:00 | 1d | stopped: premise contradicted (scan ~1-5 ms of ~17-28 ms CPU on dominant traffic); lead ruling then Q3' |
+| S2 | [ADR: path index for data-file requests (#2635)](cards/S2.md) | - | lead | - | claude-opus | review | S4 | 2664 |  | 2026-12-02T15:42-08:00 | 1d | r1 fixes (12 findings accepted) |
 | L1 | [Lead CP1: open the epic, fit S3 and S5 to the ADR](cards/L1.md) | - | lead | - | - | todo | S2,S2A | - |  | - | 2h | after Q3 and Q3' answered, S2 merged, S2A done |
 | S2C | [Per-path answer cache, kept or dropped at L1 (#2635)](cards/S2C.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | L1 keeps or drops |
 | S3 | [Epic phase 1: path index module (#2635)](cards/S3.md) | - | worker-hard | - | - | todo | L1 | - |  | - | 1d | base: epic branch |
@@ -80,7 +80,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | O4 | [Owner: release the path index](cards/O4.md) | - | worker | - | - | blocked | S7 | - |  | - | - | owner when S7 done |
 | O5 | [Owner: read CPU after O4 (Q6)](cards/O5.md) | - | worker | - | - | blocked | O4 | - |  | - | - | 24 h after O4's deploy |
 | O6 | [Owner: read Workers AI numbers (Q7)](cards/O6.md) | - | worker | - | - | done | S8 | - |  | - | - | read 1 recorded; cut decision at CP4 |
-| S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | - | todo | - | - |  | - | 4h | lead ruling 2026-12-02 |
+| S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
 
 ## Questions
 
@@ -105,5 +105,6 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | aa96066d6a04ae99a | impl-S1 | claude-worker | Sonnet xhigh | S1 | 2026-12-02T15:07-08:00 | closed |
 | a5e242f9fd50cb562 | impl-S4 | claude-worker | Opus xhigh | S4 | 2026-12-02T15:30-08:00 | closed |
 | a405b73c72531eae2 | impl-S8 | claude-worker | Sonnet xhigh | S8 | 2026-12-02T15:42-08:00 | closed |
-| aafacfa7a5370233a | lead-S2 | claude-opus | Opus xhigh | S2 | 2026-12-02T15:42-08:00 | stopped-premise |
-| a6b875ff8afa0f90e | impl-S1E | claude-worker | Opus xhigh | S1E | 2026-12-02T16:03-08:00 | running |
+| aafacfa7a5370233a | lead-S2 | claude-opus | Opus xhigh | S2 | 2026-12-02T15:42-08:00 | running |
+| a6b875ff8afa0f90e | impl-S1E | claude-worker | Opus xhigh | S1E | 2026-12-02T16:03-08:00 | reported |
+| ac78720ca550aec0b | impl-S2A | claude-worker | Opus xhigh | S2A | 2026-12-02T16:05-08:00 | closed |

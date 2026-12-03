@@ -55,3 +55,8 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T16:02-08:00 | S2 stopped on stop condition (measurement contradicts premise): nm000229 scan 1-2 ms in workerd vs 17.3 ms mean CPU; index cuts tail only; bench commit 8cee8a55 local; S2C kept by rule (73.9% >= 30%); escalated to lead |
 | 2026-12-02T16:03-08:00 | merged PR 2640 (S1) as b01b696f after 2 review rounds and 20/20 checks; S1E now ready |
 | 2026-12-02T16:03-08:00 | dispatched S1E (claude-worker, Opus xhigh); L2 held until the lead's S2 ruling returns (same plan worktree) |
+| 2026-12-02T16:05-08:00 | lead ruled S2 (e9f52c74): S2A added (attribution), S2 resumes tail-only, Q3' to ask with Q3; dispatched S2A (claude-worker, Opus xhigh); resumed lead-S2 on claude-opus; L2 waits for the opus slot |
+| 2026-12-02T16:11-08:00 | S2 reported PR 2664 (ADR 0150, head 4124fb1a): verified scope and adr-index 11 pass; r1 panel dispatched |
+| 2026-12-02T16:22-08:00 | PR 2664 r1: code ready-with-fixes (8 incl. build race, marker, admission, unsupported tail claim, shard I/O receipts), comments ready-with-fixes (3 important + edits); all accepted; fix round sent to lead-S2 |
+| 2026-12-02T16:27-08:00 | S1E reported PR 2668 (head 18d5f810): scope ok, server-errors 23 pass; r1 panel dispatched; two lead questions carried into review (c.error fallback, annex-fetch-error mapping) |
+| 2026-12-02T16:34-08:00 | S2A done: warm distinct path 4.21 ms, memo hit 2.10 ms, scan 1.19 ms warm; fresh isolate 71.7 ms module eval + 25 ms first request; unexplained 13-15 ms per request locally, consistent with isolate churn; logger 0.3-0.4 ms; limiter 0.4 ms; patch notes: zod copies 29% of module eval, Hono matcher build half of first request, loadVersionRows unused on 302 |
