@@ -1000,7 +1000,9 @@ jobs:
             uv.lock
           sparse-checkout-cone-mode: false
           # DRAFT (card C5 preview): nemar-floor 1.0.0-b3 lives on nemar-process's epic branch until the
-          # coordinated release; set back to `dev` when that epic has merged there, before this merges.
+          # coordinated release. Before this merges, once that epic has merged to nemar-process `dev`, set
+          # this to `ref: dev` and delete the PINNED comment block #2702 added above (its `a1c49189` pin
+          # conflicts with this line).
           ref: epic/floor-then-ica
 
       # The deployed copies of onboard-openneuro.yml, run-pr-review.yml,
