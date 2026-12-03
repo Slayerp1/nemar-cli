@@ -17,10 +17,10 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | Repo | nemarOrg/nemar-cli |
 | Integration branch | dev |
 | Manager id | mba-claude-opus-cfcost |
-| State | running |
+| State | paused |
 | Cadence | 30m with workers running, 60m waiting on people |
-| Last tick | 2026-12-02T19:23-08:00 |
-| Next tick | 2026-12-02T19:53-08:00 |
+| Last tick | 2026-12-03T00:41-08:00 |
+| Next tick | - |
 | Stop when | every step done, or all remaining work waits on the owner |
 | Created | 2026-12-02T14:37-08:00 |
 
@@ -47,7 +47,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Item | Limit | Used | Resets | Notes |
 |---|---|---|---|---|
-| Agents today | 100 | 64 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
+| Agents today | 100 | 0 | daily | implementers, reviewers, advisors spawned; the plan approval covers this limit |
 | Agents this wave | 15 | 0 | wave | unused: this plan runs by slots, no waves |
 | Advisor consults | 10 | 1 | never | lead tier; frontier only when the owner or the plan says |
 
@@ -85,7 +85,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | S2A | [Attribute CPU outside the scan, local (#2635)](cards/S2A.md) | - | worker-hard | - | claude-worker | done | - | - |  | 2026-12-02T16:05-08:00 | 4h | evidence/S2A-cpu-attribution.md |
 | O7 | [Owner: read the D1 index gate for 2026-12-03](cards/O7.md) | - | worker | - | - | done | - | - |  | - | - | 25.9% <30%: gate failed (notes/CP1.md) |
 | S10 | [#2656 fix candidate: signed S3 requests bypass the cache](cards/S10.md) | - | worker-hard | - | claude-worker | done | - | 2678 | r1 code+tests 5 fixed (scope widened); r2 delta: 1 fixed, 1 rejected (retentionConfirmed out of narrowed scope), 1 filed | 2026-12-02T17:07-08:00 | 2h | merged |
-| S11 | [Conditional: accept ADR 0150 after a failed D1 gate](cards/S11.md) | - | worker | - | - | todo | L1 | - |  | - | 30m | only if D1 fails and S2C merged; else dropped |
+| S11 | [Conditional: accept ADR 0150 after a failed D1 gate](cards/S11.md) | - | worker | - | claude-worker | done | L1 | 2706 | r1 docs 5 fixed + lead fix (no r2: wording) | 2026-12-03T00:40-08:00 | 30m | only if D1 fails and S2C merged; else dropped |
 
 ## Questions
 

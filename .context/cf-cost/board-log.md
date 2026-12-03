@@ -131,3 +131,6 @@ The manager reads the newest rows through `status`, never the whole file.
 | 2026-12-02T23:10-08:00 | #2697 r2 delta clean; unit-pure 6/6 flaky (repull-pipeline-run:374, unrelated) passed on one rerun; squash-merged c4eedeb6 06:59Z; release PR #2703 (dev->main, 0.10.68-dev65) opened, CI running |
 | 2026-12-02T23:41-08:00 | v0.10.68 released 07:28Z (#2703, tag 89fc5fe8): npm 0.10.68, Deploy Backend ok, /health 0.10.68 ok, /compute/open false/false, sync-dev ok, release notes = changelog; main Tests shard 2/6 flaky (tapis-client:2225) rerun; triage notified. O2 3-day reads due 2026-12-06 |
 | 2026-12-03T00:19-08:00 | O7 read (Dec 2 UTC): gate 25.9% < 30%, failed; index steps dropped; S11 next |
+| 2026-12-03T00:25-08:00 | S11 #2706 r1 5 findings fixed (776195a1) + lead wording fix 9f5676b5; #2707 filed (206 CPU); waiting CI |
+| 2026-12-03T00:41-08:00 | S11 #2706 merged af91f796 08:41Z (flaky unit-pure 4/6 pr-review-evidence passed on rerun); ADR 0150 accepted; remaining: O2 reads 2026-12-06, O5 CPU gate, CP4 |
+| 2026-12-03T00:41-08:00 | budget reset (daily): Agents today was 64 |
