@@ -84,7 +84,7 @@ The implementer may choose: helper names, how the test drives the clock for the 
 Also:
 
 - `bun test backend/test/data-route-manifest-stream.test.ts backend/test/git-file-broker.test.ts backend/test/manifest-json-cache.test.ts backend/test/compute-buckets-config.test.ts` passes with no edits to those files.
-- `bun test backend/test/worker-entry-exports.test.ts backend/test/zarr-data.test.ts backend/test/mcp-route.test.ts` passes (drop a file from the list only if it does not exist, and say so).
+- `bun test backend/test/worker-entry-exports.test.ts backend/test/zarr-data-cache.test.ts backend/test/zarr-data-path-decode.test.ts backend/test/mcp-route.test.ts` passes.
 - Revert checks, one at a time, restoring after each: delete the `app.use` line (case a fails); change `>= 500` to `> 503` (case a fails); stop removing the reason header (case a fails); remove the cap (case f fails).
 
 ## Gates
