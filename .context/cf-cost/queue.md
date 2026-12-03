@@ -1,7 +1,7 @@
 # Queue and collisions
 
 Slots, not waves: a step starts when its dependencies are `done` and a fitting slot is free.
-`claude-worker` (max 2) takes S1R, S1, S1E, S4, S8, S2C, S3, S5, S6 and S7; `claude-opus` (max 1) takes S2, L1 and L2.
+`claude-worker` (max 2) takes S1R, S1, S1E, S4, S8, L1a, L2, S2C, S9, S10, S3, S5, S6, S7 and S11; `claude-opus` (max 1) takes S2, L1 and L2.
 The board's Steps order is the priority order: S1R first (it guards the dashboard's 20% against the next deploy), then S1, S1E, S4 and S8; S2 waits for S4.
 
 ## Collisions inside this plan
@@ -12,11 +12,13 @@ Every "after" rule is a `Depends` on the board.
 | --- | --- | --- |
 | S1E, S1R | `backend/wrangler-sccn.toml` (S1E adds two `analytics_engine_datasets` tables; S1R edits only the `[observability]` block) | may run together; the second to merge merges `origin/dev` in and reruns its gates |
 | S1, S1E | `backend/src/index.ts`, `backend/test/access-log.test.ts` neighbors | S1E after S1 |
-| S1E, S2C, S5 | `backend/src/routes/data.ts` `fileOrIndexHandler` (S1E only the annex failure branches; S2C and S5 the manifest read) | S2C after L1, on `dev`; S5 after S2C (or S2C dropped) and the epic merges `origin/dev` before S5 starts |
+| S1E, S2C, S5 | `backend/src/routes/data.ts` `fileOrIndexHandler` (S1E only the annex failure branches; S2C and S5 the manifest read) | S2C after S2 and L1a, on `dev`; S5 after S2C (or S2C dropped) and the epic merges `origin/dev` before S5 starts |
 | S2C, S5 | `backend/src/services/manifest-source.ts`, `ManifestReadSource` | S5 after S2C; L1 writes the layer order into S5 |
+| S2C, S9 | `backend/src/routes/data.ts` `fileOrIndexHandler` (S2C the manifest read; S9 the annex failure log line) | may run together; whichever merges second merges `origin/dev` first and reruns its gates |
 | S3, S5 | `backend/src/services/manifest-source.ts`, the new index module | S5 after S3 |
 | S4, S2 | S4's measurements feed the design | S2 after S4 |
-| S2, L1 | the ADR and the S2C, S3, S5 and O4 cards | L1 after S2 |
+| S2, L1a | the ADR and card S2C | L1a reads #2664's head; S2C after S2 merges |
+| S2, L1 | the ADR and the S3, S5 and O4 cards | L1 after S2 and O7 |
 
 ## Collisions with the quick-wins loop (`quick-wins-2026-12`, read only)
 

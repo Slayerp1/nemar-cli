@@ -88,7 +88,11 @@ Record the review where it survives: the findings and their outcomes as one comm
 3. Then ask Q3: "Accept ADR (number, path-index design) as written? Contested findings: (list or none)." Options: "Accept (Recommended) / Accept with the changes I name / Reject and keep the scan". Default none.
 4. Q3 is asked in one batch with D1, D2 and Q3' (plan section 4, exact text). "Approve": the S2 worker records the approval and the D1, D2 answers in the ADR, keeps Status `proposed`, pushes, and the manager merges after checks are green.
    "Approve with changes": the S2 worker applies exactly the changes named, in one more round, then as above.
-   The ADR becomes `accepted` later, in S6 or in S2C (card S2, decision 1).
+   The ADR becomes `accepted` later, in S6, S2C or S11 (card S2, decision 1).
+
+### L1 reports (after O7)
+
+Gate passed: set S11 `dropped` (dropped-dependency rule). Gate failed: set S3, S5, S6, S7 and O4 `dropped`; S11 is dispatched if S2C has merged (with O7's numbers and L1's note as live facts), else S2C's item 11 applies and S11 is dropped.
    "Reject": set S2C, S3, S5, S6, S7, O4 and O5 `dropped` (dropped-dependency rule below), log it, and ask the lead for a closing note on #2635.
 
 ### A step is dropped

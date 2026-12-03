@@ -110,6 +110,7 @@ Each step has one card in `cards/`, dispatched verbatim; the board's Steps table
 | S5 | The file route answers file paths from the index; every response stays identical | no existing test edited; route differential tests; I11 and I13 tests | S3, S2C | worker-hard | 1d | epic |
 | S6 | The epic merges into `dev` with full CI green, a seam review and the owner's approval | `gh pr checks` green on the final head; Q4 | S5 | worker | 4h | dev |
 | S7 | Staging shows file requests answered from the index | 95% `desc="index"` on pass 2; median reads per index answer at most 2; no 5xx | S6 | worker | 2h | none (read-only) |
+| S11 | Conditional: ADR 0150 reads accepted on `dev` with the D1 gate's reading, when the gate failed and S2C already merged | ADR index test; only the ADR and its index entries change | L1 | worker | 30m | dev |
 | L2 | O3's card holds S4's exact owner steps, or O3 is dropped | `card` passes on O3, or the note drops it | S4 | worker-hard | 1h | plan branch (manager commits) |
 | O0 | Owner: production sampling 20% in the dashboard | done 2026-12-02 | - | owner | - | - |
 | O1 | Owner: the next release, which must carry S1R | `wrangler-sccn.toml` on `dev` shows 0.2 before the release; `/health` version | S1R | owner | - | - |
