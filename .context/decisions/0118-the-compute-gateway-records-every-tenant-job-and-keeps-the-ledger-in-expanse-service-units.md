@@ -1304,3 +1304,11 @@ The pipeline stamp sync ends a stamp with the word `nothing_to_process` (state s
 The queue treats such a stamp like a succeeded one for its dataset version, recipe version, engine and input: the tuple is not a candidate again, and the word never counts toward the cooldown or the cap, charged or not; a recipe-version or engine change is a new tuple and reopens it.
 The trust basis is that the entry of a pipeline job is NEMAR's own digest-pinned recipe image, the same trust NEMAR already places in the recipe record that rewrites a succeeded stamp; tenant jobs have no stamp, so for them the number is stored and nothing else changes.
 The charge of the attempt that ran is unchanged (it ran, and no failure is refunded); only the retries go.
+
+## Amendment, 2026-12-02 (#2078): usage is also grouped by pool
+
+The D2 amendment's point 5 stands, with one addition.
+`pool` is the fifth `group` word of `GET /compute/me/usage`, listed last in the fixed order (`COMPUTE_USAGE_GROUPS`).
+It is the ledger entry's own pool (`e.pool_id`, a row of `compute_pools`, `cpu` or `gpu`), never the job's, so it is never `null`: an administrator's correction that names no job has `null` for app, partition and source but its pool all the same.
+A row carries `pool` only when it was asked for, and a request without it answers as before.
+The partner's aggregate (`/compute/stats`) is unchanged.
