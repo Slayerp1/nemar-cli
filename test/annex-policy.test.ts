@@ -13,12 +13,12 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import {
   chmodSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -154,12 +154,15 @@ beforeAll(async () => {
 function chmodTreeWritable(dir: string): void {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    let st: ReturnType<typeof statSync>;
+    let st: ReturnType<typeof lstatSync>;
     try {
-      st = statSync(full);
+      st = lstatSync(full);
     } catch {
       continue;
     }
+    // Never follow a symlink: chmod would change its target, which may be
+    // outside the scratch tree (e.g. a real git or git-annex binary).
+    if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) {
       try {
         chmodSync(full, 0o755);
