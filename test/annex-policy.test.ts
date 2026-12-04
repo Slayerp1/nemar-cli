@@ -11,16 +11,7 @@
  */
 
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import {
-  chmodSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { configureLargefiles, gitAnnexAdd, initDataset } from "../src/lib/git-annex/init";
@@ -33,6 +24,7 @@ import {
   shouldAnnex,
 } from "../src/lib/git-annex/policy";
 import { runCommand } from "../src/lib/git-annex/run-command";
+import { chmodTreeWritable } from "./helpers/annex-repo";
 
 /**
  * Files spanning every branch of the policy. `size` is the real byte count
@@ -149,32 +141,6 @@ beforeAll(async () => {
     }
   }
 }, 120_000);
-
-// git-annex marks object files read-only; rm needs write+execute on dirs.
-function chmodTreeWritable(dir: string): void {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    let st: ReturnType<typeof lstatSync>;
-    try {
-      st = lstatSync(full);
-    } catch {
-      continue;
-    }
-    // Never follow a symlink: chmod would change its target, which may be
-    // outside the scratch tree (e.g. a real git or git-annex binary).
-    if (st.isSymbolicLink()) continue;
-    if (st.isDirectory()) {
-      try {
-        chmodSync(full, 0o755);
-      } catch {}
-      chmodTreeWritable(full);
-    } else {
-      try {
-        chmodSync(full, 0o644);
-      } catch {}
-    }
-  }
-}
 
 afterAll(() => {
   if (!repoDir) return;

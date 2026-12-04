@@ -11,11 +11,9 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   chmodSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  readdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -30,6 +28,7 @@ import {
   parseAddOutput,
 } from "../src/lib/git-annex/init";
 import { runCommand } from "../src/lib/git-annex/run-command";
+import { chmodTreeWritable } from "./helpers/annex-repo";
 
 describe("parseAddFailures", () => {
   test("returns only failed records, with their messages", () => {
@@ -50,31 +49,6 @@ async function runCmd(cmd: string[], cwd?: string) {
   const stdout = await new Response(proc.stdout).text();
   const stderr = await new Response(proc.stderr).text();
   return { stdout, stderr, exitCode: await proc.exited };
-}
-
-function chmodTreeWritable(dir: string): void {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    let st: ReturnType<typeof lstatSync>;
-    try {
-      st = lstatSync(full);
-    } catch {
-      continue;
-    }
-    // Never follow a symlink: chmod would change its target, which may be
-    // outside the scratch tree (e.g. a real git or git-annex binary).
-    if (st.isSymbolicLink()) continue;
-    if (st.isDirectory()) {
-      try {
-        chmodSync(full, 0o755);
-      } catch {}
-      chmodTreeWritable(full);
-    } else {
-      try {
-        chmodSync(full, 0o644);
-      } catch {}
-    }
-  }
 }
 
 async function newDatasetRepo(name: string): Promise<string> {

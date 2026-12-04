@@ -39,6 +39,12 @@ export async function run(
 
 /** git-annex marks object files read-only; rm needs write+execute on directories. */
 export function chmodTreeWritable(dir: string): void {
+  // A root that is itself a link would make every chmod below land outside the tree.
+  try {
+    if (lstatSync(dir).isSymbolicLink()) return;
+  } catch {
+    return;
+  }
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     let st: ReturnType<typeof lstatSync>;
